@@ -11,6 +11,7 @@ esphome:
   devices:
     - id: device_deye_inverter
       name: Deye Inverter
+      relation: via
 
 uart:
   - id: uart_modbus

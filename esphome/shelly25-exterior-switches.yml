@@ -17,6 +17,7 @@ esphome:
   devices:
     - id: device_switch_1
       name: gate_door
+      relation: via
 
 button:
   - platform: output

@@ -2,6 +2,7 @@ esphome:
   devices:
     - id: device_water_heater
       name: Water Heater
+      relation: via
 
 uart:
   - id: resol

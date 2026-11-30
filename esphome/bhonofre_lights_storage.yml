@@ -7,8 +7,10 @@ esphome:
   devices:
     - id: bhonofre_lights_storage_led
       name: Storage Workbench LED
+      relation: via
     - id: bhonofre_lights_storage_ceiling
       name: Storage Ceiling
+      relation: via
 
 
 esp8266:

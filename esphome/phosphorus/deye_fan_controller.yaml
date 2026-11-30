@@ -4,6 +4,7 @@ esphome:
   devices:
     - id: device_deye_cooling_fan
       name: Deye Inverter Cooling Fan
+      relation: via
 
 output:
   - platform: ledc

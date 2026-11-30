@@ -6,6 +6,7 @@ esphome:
   devices:
     - id: nodemcu_gate
       name: Portão
+      relation: via
 
 
 # esp8266:

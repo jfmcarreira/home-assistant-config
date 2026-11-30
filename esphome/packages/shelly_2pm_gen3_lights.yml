@@ -2,8 +2,10 @@ esphome:
   devices:
     - id: device_light_1
       name: ${Light_1_Name}
+      relation: via
     - id: device_light_2
       name: ${Light_2_Name}
+      relation: via
 
 light:
   - id: light_1
