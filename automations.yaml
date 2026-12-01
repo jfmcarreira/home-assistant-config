@@ -2353,8 +2353,8 @@
   actions:
   - action: script.door_bell_sequence
   mode: single
-- alias: 'Notificar Abertura Portão/Portas '
-  id: '1717504841456'
+- id: '1717504841456'
+  alias: 'Notificar Abertura Portão/Portas '
   description: Alert residents to front or kitchen door opening, or the gate starting
     to open, while nobody is home.
   triggers:
@@ -2378,6 +2378,14 @@
     entity_id: binary_sensor.notify_home
     state: 'off'
   actions:
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 10
+      milliseconds: 0
+  - condition: state
+    entity_id: binary_sensor.notify_home
+    state: 'off'
   - data:
       message: '{{ trigger.to_state.attributes.friendly_name }} foi aberta!'
       title: Segurança
@@ -4584,6 +4592,21 @@
           active_choice: number
           unit_of_measurement: W
           number: 1500
+  - trigger: power.crossed_threshold
+    target:
+      entity_id: sensor.house_power_grid_average
+    options:
+      behavior: all
+      for:
+        hours: 0
+        minutes: 1
+        seconds: 0
+      threshold:
+        type: below
+        value:
+          active_choice: number
+          unit_of_measurement: W
+          number: -500
   conditions:
   - condition: time
     after: '12:00:00'
@@ -4706,7 +4729,7 @@
         type: below
         value:
           active_choice: number
-          number: 95
+          number: 90
   - trigger: temperature.crossed_threshold
     target:
       entity_id: sensor.temperature_water_heater_top

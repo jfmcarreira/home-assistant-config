@@ -84,9 +84,6 @@ sensor:
 #     id: ble_laundry
 #     name: BLE Scanner Laundry
 
-wifi:
-  use_address: 10.20.107.151
-
 # logger:
 #   #level: INFO
 #   level: DEBUG

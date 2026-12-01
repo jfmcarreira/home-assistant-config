@@ -20,7 +20,8 @@ cover_scene_rain_mode:
       - office
 lights_arriving_home:
   alias: Routina de Chegar a Casa
-  description: Coordinate exterior and indoor arrival lighting with the kitchen door, darkness and night mode.
+  description: Coordinate exterior and indoor arrival lighting with the kitchen door,
+    darkness and night mode.
   mode: restart
   sequence:
   - if:
@@ -38,7 +39,7 @@ lights_arriving_home:
     - delay:
         hours: 0
         minutes: 0
-        seconds: 5
+        seconds: 1
         milliseconds: 0
     - target:
         entity_id:
@@ -150,7 +151,8 @@ lights_control_gate_front_lights:
     data: {}
     action: light.turn_off
   mode: single
-  description: Illuminate the gate at night and switch the lights off after closure or a timeout.
+  description: Illuminate the gate at night and switch the lights off after closure
+    or a timeout.
 gate_notify_door_bell_snapshot:
   alias: Campainha - Notificar App
   description: Send both residents a doorbell notification with a front-camera snapshot.
@@ -184,7 +186,8 @@ gate_notify_door_bell_snapshot:
         action: '{{ repeat.item.device }}'
 gate_display_front_camere_tablet:
   alias: Campainha - Mostrar Camera da Frente Tablet
-  description: Display the front-camera view on the configured tablet as part of the doorbell response.
+  description: Display the front-camera view on the configured tablet as part of the
+    doorbell response.
   mode: single
   sequence:
   - target: {}
@@ -229,7 +232,8 @@ gate_display_front_camere_tablet:
       - browser_mod_d95bc50a_a72ebf8b
 routine_exit_house_to_work_bianca:
   alias: Routina ir Trabalhar - Bianca
-  description: Prepare lighting and gate access for Bianca's departure to work, selecting the house shutdown routine according to Joao's presence and the day-off setting.
+  description: Prepare lighting and gate access for Bianca's departure to work, selecting
+    the house shutdown routine according to Joao's presence and the day-off setting.
   mode: single
   icon: mdi:exit-run
   sequence:
@@ -287,7 +291,8 @@ routine_exit_house_to_work_bianca:
     action: cover.close_cover
 routine_exit_house_to_work_joao:
   alias: Routina ir Trabalhar - Joao
-  description: Prepare lighting and gate access for Joao's departure to work, selecting the house shutdown routine according to Bianca's presence and the day-off setting.
+  description: Prepare lighting and gate access for Joao's departure to work, selecting
+    the house shutdown routine according to Bianca's presence and the day-off setting.
   mode: single
   icon: mdi:exit-run
   sequence:
@@ -346,7 +351,8 @@ routine_exit_house_to_work_joao:
     action: cover.close_cover
 routine_leaving_and_coming_back:
   alias: Vou Ali e Já Venho
-  description: Prepare exit lighting and gate access for a short trip, closing the gate when a resident leaves without shutting down the house.
+  description: Prepare exit lighting and gate access for a short trip, closing the
+    gate when a resident leaves without shutting down the house.
   mode: single
   icon: mdi:arrow-u-down-left
   sequence:
@@ -407,7 +413,8 @@ routine_leaving_and_coming_back:
       value: ''
 house_turn_all_off:
   alias: Desligar a Casa Toda
-  description: Turn off the configured indoor and exterior lights, media players and portable heater.
+  description: Turn off the configured indoor and exterior lights, media players and
+    portable heater.
   mode: restart
   icon: mdi:home-off
   sequence:
@@ -450,7 +457,8 @@ house_turn_all_off:
       action: climate.turn_off
 routine_good_night:
   alias: Routina de Boa Noite
-  description: Prepare the house for sleep by switching off configured lighting and equipment, closing the gate, clearing the alarm reminder and selecting Sleep mode.
+  description: Prepare the house for sleep by switching off configured lighting and
+    equipment, closing the gate, clearing the alarm reminder and selecting Sleep mode.
   mode: single
   icon: mdi:sleep
   sequence:
@@ -550,7 +558,8 @@ routine_good_night:
       milliseconds: 0
 routine_car_exit:
   alias: Routina de Sair de Casa de Carro
-  description: Start the house shutdown routine and open the vehicle gate after the kitchen-door departure sequence.
+  description: Start the house shutdown routine and open the vehicle gate after the
+    kitchen-door departure sequence.
   mode: single
   icon: mdi:car
   sequence:
@@ -569,7 +578,8 @@ routine_car_exit:
     action: cover.open_cover
 routine_exit_house_all_off:
   alias: Routina de Sair e Desligar Tudo
-  description: Prepare departure lighting, switch off configured equipment and announce reminders, then close the gate and select Off mode once the house becomes empty.
+  description: Prepare departure lighting, switch off configured equipment and announce
+    reminders, then close the gate and select Off mode once the house becomes empty.
   mode: single
   icon: mdi:exit-run
   sequence:
@@ -651,7 +661,7 @@ routine_exit_house_all_off:
       entity_id: input_text.script_step_message
     data:
       value: Aguardar alguém sair de casa
-  - wait_template: "{{ is_state('binary_sensor.notify_home', 'off') }}"
+  - wait_template: '{{ is_state(''binary_sensor.notify_home'', ''off'') }}'
     timeout: 00:20:00
     continue_on_timeout: false
   - action: input_text.set_value
@@ -681,6 +691,12 @@ gps_update_bianca:
   - action: notify.mobile_app_calcium
     data:
       message: request_location_update
+      data:
+        priority: high
+        ttl: 0
+  - action: homeassistant.update_entity
+    data:
+      entity_id: device_tracker.calcium_wifi
   - delay:
       seconds: 5
   description: Request an updated location from Bianca's phone.
@@ -691,6 +707,12 @@ gps_update_joao:
   - action: notify.mobile_app_radium
     data:
       message: request_location_update
+      data:
+        priority: high
+        ttl: 0
+  - action: homeassistant.update_entity
+    data:
+      entity_id: device_tracker.radium_wifi
   - delay:
       seconds: 5
   description: Request an updated location from Joao's phone.
@@ -764,7 +786,8 @@ routine_night_mode:
       target:
         entity_id: light.office
   alias: Routina Modo Noite
-  description: Select Night mode, turn off configured lights and restore living-room and office lighting where previously in use.
+  description: Select Night mode, turn off configured lights and restore living-room
+    and office lighting where previously in use.
   fields: {}
 routine_gate_open_auto_close:
   sequence:
@@ -840,7 +863,8 @@ routine_gate_open_auto_close:
       entity_id: cover.gate
     data: {}
   alias: Routina de Abrir e Fechar o Portão com Porta da Cozinha
-  description: Open the gate and coordinate automatic closure using vehicle detection, the kitchen door and gate state.
+  description: Open the gate and coordinate automatic closure using vehicle detection,
+    the kitchen door and gate state.
 gate_passagem_pedonal:
   alias: Passagem Pedonal
   description: Request pedestrian passage through the gate controller.
@@ -865,7 +889,8 @@ hvac_run_dehumidifier_heat:
       - script.hvac_routine_dehumidifier_heat_bedroom_henrique
     data: {}
   alias: Routina de Desumidificação (Com Aquecimento)
-  description: Start the configured room AC drying routines with follow-up heating when needed.
+  description: Start the configured room AC drying routines with follow-up heating
+    when needed.
 routine_good_night_with_lights:
   sequence:
   - data: {}
@@ -952,7 +977,8 @@ hvac_routine_dehumidifier_heat_living_room:
       heat_after: true
   alias: Routina de Desumidificação Sala (Com Aquecimento)
 hvac_routine_dehumidifier_heat_hall:
-  description: Run the upstairs hall AC drying routine with follow-up heating when needed.
+  description: Run the upstairs hall AC drying routine with follow-up heating when
+    needed.
   use_blueprint:
     path: hvac/hvac_dehumidifier_routine.yaml
     input:
@@ -961,7 +987,8 @@ hvac_routine_dehumidifier_heat_hall:
       heat_after: true
   alias: Routina de Desumidificação Sótão (Com Aquecimento)
 hvac_routine_dehumidifier_heat_master_bedroom:
-  description: Run the master-bedroom AC drying routine with follow-up heating when needed.
+  description: Run the master-bedroom AC drying routine with follow-up heating when
+    needed.
   use_blueprint:
     path: hvac/hvac_dehumidifier_routine.yaml
     input:
@@ -970,7 +997,8 @@ hvac_routine_dehumidifier_heat_master_bedroom:
       heat_after: true
   alias: Routina de Desumidificação Suite (Com Aquecimento)
 hvac_routine_dehumidifier_heat_bedroom_ricardo:
-  description: Run Ricardo's bedroom AC drying routine with follow-up heating when needed.
+  description: Run Ricardo's bedroom AC drying routine with follow-up heating when
+    needed.
   use_blueprint:
     path: hvac/hvac_dehumidifier_routine.yaml
     input:
@@ -986,7 +1014,8 @@ hvac_routine_dehumidifier_heat_bedroom_henrique:
       temperature_sensor: sensor.temperature_bedroom_henrique
       heat_after: true
   alias: Routina de Desumidificação Quarto do Henrique (Com Aquecimento)
-  description: Run Henrique's bedroom AC drying routine with follow-up heating when needed.
+  description: Run Henrique's bedroom AC drying routine with follow-up heating when
+    needed.
 routina_de_desumidificacao:
   sequence:
   - action: script.turn_on
@@ -1026,7 +1055,8 @@ cover_scene_close_with_heat:
         - bedroom_rc
         - laundry
   alias: Fechar Estores - Exposição Solar
-  description: Close heat-protection-enabled shutters on the selected facade according to the sun's position.
+  description: Close heat-protection-enabled shutters on the selected facade according
+    to the sun's position.
 fechar_todos_os_estores_sol_calor:
   sequence:
   - action: script.cover_group_action
@@ -1074,7 +1104,8 @@ test_tv_notification:
         metadata: {}
         data: {}
   alias: test_tv_notification
-  description: Test a baby-monitor TV notification with an action to display Henrique's camera.
+  description: Test a baby-monitor TV notification with an action to display Henrique's
+    camera.
 test_camera_feed:
   use_blueprint:
     path: Trooped/camera.yaml
@@ -1183,7 +1214,8 @@ door_bell_sequence:
     target:
       entity_id: script.door_bell_display_front_camera_tablet
   alias: Campainha - Sequência de Notificações
-  description: Coordinate doorbell sounds, mobile notifications, snapshot archiving and tablet camera display, respecting presence and sound preferences.
+  description: Coordinate doorbell sounds, mobile notifications, snapshot archiving
+    and tablet camera display, respecting presence and sound preferences.
 campainha_notificacao_sonora_google_duplicar:
   sequence:
   - if:
@@ -1205,7 +1237,8 @@ campainha_notificacao_sonora_google_duplicar:
       data:
         url: http://10.20.107.2/local/door_bell.wav
   alias: Campainha - Notificação Sonora Quartos
-  description: Play the doorbell sound upstairs during permitted hours when neither child's bedroom shutter is fully closed.
+  description: Play the doorbell sound upstairs during permitted hours when neither
+    child's bedroom shutter is fully closed.
 cctv_analyse_front_camera:
   sequence:
   - action: llmvision.image_analyzer
@@ -1229,7 +1262,8 @@ cctv_analyse_front_camera:
   - stop: ''
     response_variable: result
   alias: Analisar a Câmara da Frente
-  description: Describe what is visible in front of the house using the front camera, in concise European Portuguese.
+  description: Describe what is visible in front of the house using the front camera,
+    in concise European Portuguese.
 analisar_a_camara_da_frente_duplicar:
   sequence:
   - action: llmvision.image_analyzer
@@ -1253,7 +1287,8 @@ analisar_a_camara_da_frente_duplicar:
   - stop: ''
     response_variable: result
   alias: Analisar a Câmara da Entrada
-  description: Describe what is visible around the driveway, gate entrance and kitchen-side exterior using the driveway camera, in concise European Portuguese.
+  description: Describe what is visible around the driveway, gate entrance and kitchen-side
+    exterior using the driveway camera, in concise European Portuguese.
 hvac_solar_heat_living_room:
   alias: AC Sala - Apoio Solar - Aquecer
   description: Run the living-room solar-assisted heating routine.
@@ -1352,7 +1387,8 @@ hvac_solar_cool_hall:
       temperature_sensor: sensor.temperature_hall
 sequence_door_open:
   alias: Sequência Esperar Pela Abertura da Porta da Cozinha
-  description: Coordinate the kitchen-door opening and closing sequence while displaying departure progress.
+  description: Coordinate the kitchen-door opening and closing sequence while displaying
+    departure progress.
   mode: parallel
   icon: mdi:door
   trace:
@@ -1394,7 +1430,8 @@ sequence_door_open:
   max: 10
 sequence_leaving_home_lights:
   alias: Sequência de Ligar as Luzes ao Sair de Casa
-  description: Illuminate the exterior exit path at night and switch the lights off as the kitchen-door and gate departure sequence progresses.
+  description: Illuminate the exterior exit path at night and switch the lights off
+    as the kitchen-door and gate departure sequence progresses.
   mode: restart
   trace:
     stored_traces: 1
@@ -1458,7 +1495,8 @@ sequence_leaving_home_lights:
     action: light.turn_off
 sequence_notify_tasks:
   alias: Sequência de Notificar sobre as Tarefas
-  description: Announce a pending reminder to start the dishwasher on the kitchen speaker.
+  description: Announce a pending reminder to start the dishwasher on the kitchen
+    speaker.
   mode: single
   icon: mdi:alert
   sequence:

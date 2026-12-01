@@ -353,8 +353,10 @@
         action: navigate
         navigation_path: "#panel-cctv"
       hold_action:
-        action: navigate
-        navigation_path: /lovelace-subviews/dashboard-cctv
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.living_room_dashboard_show_baby_monitor
     - type: custom:button-card
       size: 60%
       icon: mdi:shower-head
