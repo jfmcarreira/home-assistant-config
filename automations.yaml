@@ -4541,9 +4541,9 @@
   alias: Água Quente - Apoio Fotovoltaico Ligar
   description: After noon, directly enable water heating while its thermostat is off
     and weather is not sunny or exceptional. Require ten minutes off, battery above
-    90 percent, average PV more than 2500 W above average house consumption, the
-    existing temperature eligibility, and enough forecast solar to recharge the battery
-    and cover remaining household demand with the existing 1.5 safety factor.
+    90 percent, average PV more than 2500 W above average house consumption, the existing
+    temperature eligibility, and enough forecast solar to recharge the battery and
+    cover remaining household demand with the existing 1.5 safety factor.
   triggers:
   - trigger: state
     entity_id:
@@ -4551,7 +4551,7 @@
     - sensor.deye_inverter_battery
     - sensor.solar_forecast_today_remaining
     - sensor.solar_forecast_margin_house
-    to: null
+    to:
   - trigger: temperature.crossed_threshold
     target:
       entity_id: sensor.temperature_water_heater_top
@@ -4688,8 +4688,8 @@
   description: Stop direct photovoltaic water heating after at least ten minutes when
     the thermostat is off and tank-top exceeds the solar-excess target or average
     battery discharge exceeds 750 W. Allow up to 1500 W only while battery is above
-    90 percent and remaining solar exceeds 1.5 times battery refill energy plus
-    estimated household demand until sunset.
+    90 percent and remaining solar exceeds 1.5 times battery refill energy plus estimated
+    household demand until sunset.
   triggers:
   - trigger: switch.turned_on
     target:
@@ -4704,7 +4704,7 @@
     - sensor.deye_inverter_battery_power_average
     - sensor.deye_inverter_battery
     - sensor.solar_forecast_margin_house
-    to: null
+    to:
   - trigger: temperature.crossed_threshold
     target:
       entity_id: sensor.temperature_water_heater_top
@@ -4717,10 +4717,9 @@
           unit_of_measurement: °C
           entity: input_number.water_heater_solar_excess_temperature
   variables:
-    battery_discharge_limit: >-
-      {% set margin = states('sensor.solar_forecast_margin_house') %}
-      {{ 1500 if states('sensor.deye_inverter_battery') | float(0) > 90
-         and is_number(margin) and margin | float(0) > 0 else 750 }}
+    battery_discharge_limit: "{% set margin = states('sensor.solar_forecast_margin_house')
+      %} {{ 1500 if states('sensor.deye_inverter_battery') | float(0) > 90\n   and
+      is_number(margin) and margin | float(0) > 0 else 750 }}"
   conditions:
   - condition: climate.is_hvac_mode
     target:
@@ -4743,10 +4742,9 @@
       entity_id: sensor.temperature_water_heater_top
       above: input_number.water_heater_solar_excess_temperature
     - condition: template
-      value_template: >-
-        {{ is_number(states('sensor.deye_inverter_battery_power_average'))
-           and states('sensor.deye_inverter_battery_power_average') | float(0)
-               > battery_discharge_limit | float(0) }}
+      value_template: "{{ is_number(states('sensor.deye_inverter_battery_power_average'))\n
+        \  and states('sensor.deye_inverter_battery_power_average') | float(0)\n       >
+        battery_discharge_limit | float(0) }}"
   actions:
   - action: switch.turn_off
     metadata: {}
@@ -5778,7 +5776,7 @@
     target:
       entity_id: number.deye_inverter_time_of_use_soc
     data:
-      value: '30'
+      value: '40'
   mode: single
 - id: '1784409525727'
   alias: Solar - Time Of Use Dia
