@@ -1,9 +1,11 @@
 blueprint:
   name: "[HVAC] Controlo Excedente Solar - Acao Aquecer"
   description: >-
-    Heat to the house low-temperature target with auto fan and swing, then wait for a
-    configured temperature, battery, PV, arrival or unit-off transition before
-    shutdown. There is no overall timeout; the calling automation must check solar eligibility.
+    Heat to the house low-temperature target with auto fan and swing. Keep the
+    existing temperature, 50-percent battery, arrival and unit-off stops. After
+    ten minutes, stop above 750 W average battery discharge, allowing 1500 W only
+    while battery is above 90 percent and the forecast margin is positive.
+    Manual starts remain unrestricted.
   domain: script
   input:
     hvac_unit:
@@ -58,6 +60,9 @@ sequence:
         target:
           entity_id: !input hvac_unit
 
+  - variables:
+      energy_shutdown_after: "{{ now().timestamp() + 600 }}"
+
   - alias: "Wait for a solar HVAC stop condition"
     wait_for_trigger:
       - trigger: template
@@ -70,15 +75,15 @@ sequence:
           minutes: 10
       - trigger: numeric_state
         entity_id: sensor.deye_inverter_battery
-        below: 90
-      - trigger: numeric_state
-        entity_id: sensor.deye_inverter_battery
         below: 50
-      - trigger: numeric_state
-        entity_id: sensor.deye_inverter_pv_power_average
-        below: 1000
-        for:
-          minutes: 10
+      - trigger: template
+        value_template: >-
+          {% set discharge = states('sensor.deye_inverter_battery_power_average') %}
+          {% set margin = states('sensor.solar_forecast_margin_house') %}
+          {% set limit = 1500 if states('sensor.deye_inverter_battery') | float(0) > 90
+             and is_number(margin) and margin | float(0) > 0 else 750 %}
+          {{ now().timestamp() >= energy_shutdown_after | float(0)
+             and is_number(discharge) and discharge | float(0) > limit }}
       - trigger: state
         entity_id: binary_sensor.notify_home
         to: "on"
