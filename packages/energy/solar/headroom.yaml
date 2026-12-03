@@ -1,0 +1,27 @@
+template:
+  - sensor:
+      - name: solar_power_headroom_house
+        unique_id: solar_power_headroom_house
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        state: >-
+          {{ states('sensor.deye_inverter_pv_power_average') | float(0)
+             - states('sensor.house_power_consumption_average') | float(0) }}
+        availability: >-
+          {{ is_number(states('sensor.deye_inverter_pv_power_average'))
+             and is_number(states('sensor.house_power_consumption_average')) }}
+
+      - name: solar_forecast_margin_house
+        unique_id: solar_forecast_margin_house
+        unit_of_measurement: kWh
+        device_class: energy
+        state: >-
+          {% set forecast = states('sensor.solar_forecast_today_remaining') | float(0) %}
+          {% set refill = states('sensor.battery_energy_left_to_charge') | float(0) %}
+          {% set house = states('sensor.battery_remaining_energy_until_sunset') | float(0) %}
+          {{ forecast - 1.5 * (refill + house) }}
+        availability: >-
+          {{ is_number(states('sensor.solar_forecast_today_remaining'))
+             and is_number(states('sensor.battery_energy_left_to_charge'))
+             and is_number(states('sensor.battery_remaining_energy_until_sunset')) }}

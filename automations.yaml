@@ -4539,18 +4539,19 @@
   mode: single
 - id: '1777408429775'
   alias: Água Quente - Apoio Fotovoltaico Ligar
-  description: After noon with sun elevation above 30 degrees, directly enable the
-    heater switch while its thermostat is off and weather is not sunny or exceptional.
-    Require ten minutes off and either tank-top below 50 C or a battery above 95 percent
-    with temperature below the solar-excess target.
+  description: After noon, directly enable water heating while its thermostat is off
+    and weather is not sunny or exceptional. Require ten minutes off, battery above
+    90 percent, average PV more than 2500 W above average house consumption, the
+    existing temperature eligibility, and enough forecast solar to recharge the battery
+    and cover remaining household demand with the existing 1.5 safety factor.
   triggers:
   - trigger: state
     entity_id:
-    - binary_sensor.deye_inverter_battery_full
-    to:
-    - 'on'
-    from:
-    - 'off'
+    - sensor.solar_power_headroom_house
+    - sensor.deye_inverter_battery
+    - sensor.solar_forecast_today_remaining
+    - sensor.solar_forecast_margin_house
+    to: null
   - trigger: temperature.crossed_threshold
     target:
       entity_id: sensor.temperature_water_heater_top
@@ -4580,33 +4581,6 @@
     above: 30
   - trigger: time
     at: '13:00:00'
-  - trigger: power.crossed_threshold
-    target:
-      entity_id: sensor.deye_inverter_pv_power_average
-    options:
-      behavior: all
-      for: 00:00:00
-      threshold:
-        type: above
-        value:
-          active_choice: number
-          unit_of_measurement: W
-          number: 1500
-  - trigger: power.crossed_threshold
-    target:
-      entity_id: sensor.house_power_grid_average
-    options:
-      behavior: all
-      for:
-        hours: 0
-        minutes: 1
-        seconds: 0
-      threshold:
-        type: below
-        value:
-          active_choice: number
-          unit_of_measurement: W
-          number: -500
   conditions:
   - condition: time
     after: '12:00:00'
@@ -4626,8 +4600,17 @@
       hvac_mode:
       - 'off'
   - condition: numeric_state
+    entity_id: sensor.deye_inverter_battery
+    above: 90
+  - condition: numeric_state
+    entity_id: sensor.solar_power_headroom_house
+    above: 2500
+  - condition: numeric_state
     entity_id: sensor.solar_forecast_today_remaining
     above: 2
+  - condition: numeric_state
+    entity_id: sensor.solar_forecast_margin_house
+    above: 0
   - condition: or
     conditions:
     - condition: and
@@ -4651,7 +4634,7 @@
             type: above
             value:
               active_choice: number
-              number: 95
+              number: 90
     - condition: and
       conditions:
       - condition: temperature.is_value
@@ -4664,13 +4647,6 @@
               active_choice: number
               number: 50
               unit_of_measurement: °C
-      - condition: template
-        value_template: '{% set energy_left = (states(''sensor.battery_energy_left_to_charge'')
-          | float(0)) + (states(''sensor.battery_remaining_energy_until_sunset'')
-          | float(0)) %} {% set solar_remaining = states(''sensor.solar_forecast_today_remaining'')
-          | float(0) %} {{ solar_remaining > (energy_left * 1.5) }}
-
-          '
   - condition: not
     conditions:
     - condition: state
@@ -4710,8 +4686,10 @@
 - id: '1777742920832'
   alias: Água Quente - Apoio Fotovoltaico Desligar
   description: Stop direct photovoltaic water heating after at least ten minutes when
-    the thermostat is off and PV falls below 1000 W, tank-top exceeds the solar-excess
-    target, or the configured battery/PV-power protection conditions are met.
+    the thermostat is off and tank-top exceeds the solar-excess target or average
+    battery discharge exceeds 750 W. Allow up to 1500 W only while battery is above
+    90 percent and remaining solar exceeds 1.5 times battery refill energy plus
+    estimated household demand until sunset.
   triggers:
   - trigger: switch.turned_on
     target:
@@ -4721,15 +4699,12 @@
         hours: 0
         minutes: 10
         seconds: 0
-  - trigger: battery.level_changed
-    target:
-      entity_id: sensor.deye_inverter_battery
-    options:
-      threshold:
-        type: below
-        value:
-          active_choice: number
-          number: 90
+  - trigger: state
+    entity_id:
+    - sensor.deye_inverter_battery_power_average
+    - sensor.deye_inverter_battery
+    - sensor.solar_forecast_margin_house
+    to: null
   - trigger: temperature.crossed_threshold
     target:
       entity_id: sensor.temperature_water_heater_top
@@ -4741,20 +4716,11 @@
           number: 60
           unit_of_measurement: °C
           entity: input_number.water_heater_solar_excess_temperature
-  - trigger: power.crossed_threshold
-    target:
-      entity_id: sensor.deye_inverter_pv_power_average
-    options:
-      threshold:
-        type: below
-        value:
-          active_choice: number
-          unit_of_measurement: W
-          number: 1000
-      for:
-        hours: 0
-        minutes: 0
-        seconds: 0
+  variables:
+    battery_discharge_limit: >-
+      {% set margin = states('sensor.solar_forecast_margin_house') %}
+      {{ 1500 if states('sensor.deye_inverter_battery') | float(0) > 90
+         and is_number(margin) and margin | float(0) > 0 else 750 }}
   conditions:
   - condition: climate.is_hvac_mode
     target:
@@ -4774,22 +4740,13 @@
   - condition: or
     conditions:
     - condition: numeric_state
-      entity_id: sensor.deye_inverter_pv_power_average
-      below: 1000
-    - condition: numeric_state
       entity_id: sensor.temperature_water_heater_top
       above: input_number.water_heater_solar_excess_temperature
-    - condition: and
-      conditions:
-      - condition: numeric_state
-        entity_id: sensor.deye_inverter_pv_power_average
-        below: 3000
-      - condition: numeric_state
-        entity_id: sensor.deye_inverter_battery
-        below: 95
-      - condition: numeric_state
-        entity_id: sensor.deye_inverter_battery_power
-        below: 1500
+    - condition: template
+      value_template: >-
+        {{ is_number(states('sensor.deye_inverter_battery_power_average'))
+           and states('sensor.deye_inverter_battery_power_average') | float(0)
+               > battery_discharge_limit | float(0) }}
   actions:
   - action: switch.turn_off
     metadata: {}

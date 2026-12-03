@@ -17,23 +17,9 @@ template:
           {% else %}
             Not Charging
           {% endif %}
-
-      # - name: battery_time_left_to_discharge
-      #   unique_id: battery_time_left_to_discharge
-      #   state: >-
-      #     {% if states('sensor.deye_inverter_battery_power') | float(0) > 0 %}
-      #       {% set current_charge_level_kwh = 11800  * (states('sensor.deye_inverter_battery') | float(0) - 15.0) / 100.0 %}
-      #       {% set discharging_time_seconds = (current_charge_level_kwh / (states('sensor.deye_inverter_battery_power') | float(0)) ) * 3600 %}
-      #       {% set future = (now() + timedelta(seconds=discharging_time_seconds)) | as_datetime %}
-      #       {% set diff = future - now() %}
-      #       {% set days = diff.days %}
-      #       {% set hours = (diff.seconds // 3600) %}
-      #       {% set minutes = (diff.seconds % 3600) // 60 %}
-      #       {{ days }}d {{ hours }}h {{ minutes }}m
-      #     {% else %}
-      #       Charging
-      #     {% endif %}
-
+        availability: >-
+          {{ is_number(states('sensor.deye_inverter_battery_power'))
+             and is_number(states('sensor.deye_inverter_battery')) }}
 
       - name: battery_energy_left_to_charge
         unique_id: battery_energy_left_to_charge
@@ -44,3 +30,5 @@ template:
           {% set capacity = 11.8 %}
           {% set soc = states('sensor.deye_inverter_battery') | float(0) %}
           {{ (capacity * (1 - soc / 100)) | round(2) }}
+        availability: >-
+          {{ is_number(states('sensor.deye_inverter_battery')) }}
