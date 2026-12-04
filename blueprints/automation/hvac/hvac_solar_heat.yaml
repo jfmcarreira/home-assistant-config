@@ -3,10 +3,10 @@ blueprint:
   description: >-
     Start a supplied solar HVAC script while the house is empty, extended-away
     and HVAC bypass are off, the units and cleaning calendar are off, and windows
-    are clear. Require PV above 2000 W, house load below 2000 W, battery above
-    50 percent and remaining solar forecast greater than three times the energy
-    needed to charge the battery. Temperature must be below the house low target,
-    with at least two hours between heating runs.
+    are clear. Require solar power headroom above 800 W, battery above 50 percent,
+    remaining solar forecast above 2 kWh and a positive forecast margin, including
+    its 1.5 safety factor. PV must exceed 1000 W unless battery is above 96 percent.
+    Temperature must be below the house low target, with at least two hours between runs.
 
   domain: automation
   input:
@@ -65,19 +65,37 @@ trigger:
 
   - trigger: numeric_state
     entity_id: sensor.deye_inverter_pv_power_average
-    above: 1500
+    above: 1000
     for:
       minutes: 10
 
   - trigger: numeric_state
     entity_id: sensor.deye_inverter_battery
-    above: 90
+    above: 50
     for:
       minutes: 10
 
   - trigger: numeric_state
-    entity_id: sensor.house_power_consumption_average
-    below: 2000
+    entity_id: sensor.deye_inverter_battery
+    above: 96
+    for:
+      minutes: 10
+
+  - trigger: numeric_state
+    entity_id: sensor.solar_power_headroom_house
+    above: 800
+    for:
+      minutes: 10
+
+  - trigger: numeric_state
+    entity_id: sensor.solar_forecast_margin_house
+    above: 0
+    for:
+      minutes: 10
+
+  - trigger: numeric_state
+    entity_id: sensor.solar_forecast_today_remaining
+    above: 2
     for:
       minutes: 10
 
@@ -111,17 +129,15 @@ condition:
       above: 96
     - condition: numeric_state
       entity_id: sensor.deye_inverter_pv_power_average
-      above: 2000
+      above: 1000
 
   - condition: numeric_state
-    entity_id: sensor.house_power_consumption_average
-    below: 2000
+    entity_id: sensor.solar_power_headroom_house
+    above: 800
 
-  - condition: template
-    value_template: >
-      {% set energy_left = (states('sensor.battery_energy_left_to_charge') | float(0)) + (states('sensor.battery_remaining_energy_until_sunset') | float(0)) %}
-      {% set solar_remaining = states('sensor.solar_forecast_today_remaining') | float(0) %}
-      {{ solar_remaining > (energy_left * 1.5) }}
+  - condition: numeric_state
+    entity_id: sensor.solar_forecast_margin_house
+    above: 0
 
   - condition: numeric_state
     entity_id: sensor.deye_inverter_battery
