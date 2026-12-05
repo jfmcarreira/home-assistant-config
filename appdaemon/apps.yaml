@@ -2,3 +2,11 @@ HouseModeApp:
   module: HouseMode
   class: HouseMode
 
+WaterHeaterSolarSurplusApp:
+  module: WaterHeaterSolarSurplus
+  class: WaterHeaterSolarSurplus
+  pwm_entity: number.water_heater_pwm
+  grid_sensor: sensor.house_power_grid
+  battery_sensor: sensor.deye_inverter_battery_power
+  enable_entity: input_boolean.water_heater_solar_surplus_control
+  heater_power_w: 2300
