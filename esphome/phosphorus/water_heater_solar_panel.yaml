@@ -42,3 +42,26 @@ sensor:
       id: version
       device_id: device_water_heater
       #name: Device firmware version
+
+output:
+  - platform: ledc
+    pin: GPIO2
+    id: heater_pwm
+    frequency: 2441Hz
+
+number:
+  - platform: template
+    device_id: device_water_heater
+    name: "Water Heater PWM"
+    id: heater_power
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    initial_value: 100
+    restore_value: false
+    set_action:
+      - output.set_level:
+          id: heater_pwm
+          level: !lambda "return x / 100.0;"

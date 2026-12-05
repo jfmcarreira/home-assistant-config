@@ -24,13 +24,15 @@ api:
   max_connections: 2
   max_send_queue: 5
 
-# esp32_ble_tracker:
-#   scan_parameters:
-#     interval: 320ms
-#     window: 100ms
-#     active: true
+esp32_ble_tracker:
+  scan_parameters:
+    active: true
+    interval: 320ms
+    window: 100ms
 
-#bluetooth_proxy:
+bluetooth_proxy:
+  active: true
+
 
 one_wire:
   - platform: gpio
@@ -51,7 +53,7 @@ sensor:
   # 0.002525; # 1/396
   - platform: pulse_counter
     pin:
-      number: GPIO2
+      number: GPIO15
       mode:
         input: true
         pullup: true

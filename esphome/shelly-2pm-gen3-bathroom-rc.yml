@@ -26,6 +26,15 @@ packages:
       input_a_light: light_1
       input_b_light: light_2
 
+esp32_ble_tracker:
+  scan_parameters:
+    active: true
+    interval: 320ms
+    window: 100ms
+
+bluetooth_proxy:
+  active: true
+
 # fan:
 #   - platform: template
 #     id: bathroom_fan
