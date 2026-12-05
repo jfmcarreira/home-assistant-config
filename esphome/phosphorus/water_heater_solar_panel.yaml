@@ -1,4 +1,10 @@
 esphome:
+  on_boot:
+    priority: -100
+    then:
+      - number.set:
+          id: heater_power
+          value: 100
   devices:
     - id: device_water_heater
       name: Water Heater
@@ -47,6 +53,7 @@ output:
   - platform: ledc
     pin: GPIO2
     id: heater_pwm
+    channel: 2
     frequency: 2441Hz
 
 number:

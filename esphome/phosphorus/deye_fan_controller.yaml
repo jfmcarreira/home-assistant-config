@@ -10,6 +10,7 @@ output:
   - platform: ledc
     pin: GPIO04
     id: console_fan_speed
+    channel: 0
     # 25KHz is standard PC fan frequency, minimises buzzing
     frequency: "25000 Hz"
 
