@@ -98,20 +98,23 @@
         - entity: number.deye_inverter_time_of_use_soc
           unit: "%"
       devices:
+        - entity: sensor.device_power_kitchen_oven
+          icon: mdi:stove
+          unit: W
         - entity: sensor.device_group_power_machines
           icon: mdi:washing-machine
+          unit: W
+        - entity: sensor.device_power_kitchen_plugs
+          icon: mdi:power-socket-eu
           unit: W
         - entity: sensor.device_power_water_heater
           icon: mdi:water-boiler
           unit: W
-        - entity: sensor.device_power_kitchen_plugs
-          icon: mdi:stove
+        - entity: sensor.device_power_it_rack
+          icon: mdi:server
           unit: W
         - entity: sensor.device_power_air_conditioner
           icon: mdi:hvac
-          unit: W
-        - entity: sensor.device_power_it_rack
-          icon: mdi:server
           unit: W
     remove_glow_effects: true
     hide_card_background: false

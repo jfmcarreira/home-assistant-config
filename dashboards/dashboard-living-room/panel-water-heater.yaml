@@ -43,6 +43,27 @@
   features_position: bottom
   vertical: true
 
+- square: false
+  type: grid
+  cards:
+    - type: tile
+      name: Controlo Automático
+      entity: input_boolean.water_heater_solar_surplus_control
+      vertical: true
+      features_position: bottom
+    - type: tile
+      entity: number.water_heater_pwm
+      name:
+        type: entity
+      vertical: false
+      features:
+        - style: slider
+          type: numeric-input
+      features_position: bottom
+  columns: 2
+  view_layout:
+    column: 1
+
 - type: statistics-graph
   view_layout:
     column: 2
