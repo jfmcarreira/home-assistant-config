@@ -1,0 +1,26 @@
+template:
+  - sensor:
+      - name: House Solar Ratio
+        unique_id: house_solar_ratio
+        state_class: measurement
+        availability: >
+          {{ is_number(states('sensor.deye_inverter_pv_power'))
+             and is_number(states('sensor.deye_inverter_battery_power'))
+             and is_number(states('sensor.house_power_grid'))
+             and is_number(states('sensor.house_power_consumption'))
+             and states('sensor.house_power_consumption') | float(0) > 0
+             and states('binary_sensor.solar_surplus_mode') in ['on', 'off'] }}
+        state: >
+          {% set pv = max(0, states('sensor.deye_inverter_pv_power') | float(0)) %}
+          {% set battery = max(0, states('sensor.deye_inverter_battery_power') | float(0)) %}
+          {% set grid = max(0, states('sensor.house_power_grid') | float(0)) %}
+          {% set house = states('sensor.house_power_consumption') | float(0) %}
+
+          {% if is_state('binary_sensor.solar_surplus_mode', 'on') %}
+            {% set pv = pv + battery %}
+          {% else %}
+            {% set grid = grid + battery %}
+          {% endif %}
+
+          {% set solar = max(0, min(pv, house - grid)) %}
+          {{ solar / house if house > 0 else none }}

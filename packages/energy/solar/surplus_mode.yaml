@@ -1,0 +1,14 @@
+input_boolean:
+  solar_surplus_mode:
+    name: Solar Surplus Mode
+    icon: mdi:solar-power
+
+template:
+  - binary_sensor:
+      - name: Solar Surplus Mode
+        unique_id: solar_surplus_mode
+        icon: mdi:solar-power
+        availability: >-
+          {{ is_state('input_boolean.solar_surplus_mode', 'on') or is_number(states('sensor.solar_forecast_margin_house')) }}
+        state: >-
+          {{ is_state('input_boolean.solar_surplus_mode', 'on') or (states('sensor.solar_forecast_margin_house') | float(0) > 0.0) }}
