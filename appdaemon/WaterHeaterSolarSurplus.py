@@ -7,7 +7,7 @@ class WaterHeaterSolarSurplus(hass.Hass):
         self.grid_sensor = self.args.get("grid_sensor")
         self.battery_sensor = self.args.get("battery_sensor")
         self.enable_entity = self.args.get("enable_entity")
-        self.heater_power_w = float(self.args.get("heater_power_w", 2300))
+        self.heater_power_w = float(self.args.get("heater_power_w", 2000))
 
         if not all((self.pwm_entity, self.grid_sensor,
                     self.battery_sensor, self.enable_entity)):
