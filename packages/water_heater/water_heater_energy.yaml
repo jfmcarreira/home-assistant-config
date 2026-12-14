@@ -1,0 +1,29 @@
+template:
+  - sensor:
+      - name: Water Heater Solar Power
+        unique_id: device_power_water_heater_solar
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: >
+          {{ is_number(states('sensor.device_power_water_heater')) and is_number(states('sensor.house_solar_ratio')) }}
+        state: >
+          {% set power = states('sensor.device_power_water_heater') | float(0) %}
+          {% set ratio = states('sensor.house_solar_ratio') | float(0) %}
+          {% set power = max(0, power) %}
+          {% set ratio = max(0, min(1, ratio)) %}
+          {{ power * ratio }}
+
+      - name: Water Heater Grid Power
+        unique_id: device_power_water_heater_grid
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: >
+          {{ is_number(states('sensor.device_power_water_heater')) and is_number(states('sensor.house_solar_ratio')) }}
+        state: >
+          {% set power = states('sensor.device_power_water_heater') | float(0) %}
+          {% set ratio = states('sensor.house_solar_ratio') | float(0) %}
+          {% set power = max(0, power) %}
+          {% set ratio = max(0, min(1, ratio)) %}
+          {{ power * (1 - ratio) }}
