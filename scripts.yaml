@@ -69,7 +69,7 @@ lights_arriving_home:
           to: 'on'
           trigger: state
         timeout:
-          minutes: 2
+          minutes: 5
       - action: input_text.set_value
         target:
           entity_id: input_text.script_step_message
@@ -87,7 +87,10 @@ lights_arriving_home:
           to: 'off'
           trigger: state
         timeout:
-          minutes: 2
+          hours: 0
+          minutes: 20
+          seconds: 0
+          milliseconds: 0
       - target:
           entity_id:
           - light.exterior_wall_side

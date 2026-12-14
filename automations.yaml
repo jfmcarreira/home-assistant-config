@@ -861,6 +861,19 @@
     at: '16:01:00'
   - trigger: time
     at: 03:01:00
+  - trigger: illuminance.crossed_threshold
+    target:
+      entity_id: sensor.light_outside
+    options:
+      threshold:
+        type: below
+        value:
+          active_choice: number
+          number: 1000
+      for:
+        hours: 0
+        minutes: 1
+        seconds: 0
   conditions: []
   actions:
   - choose:
@@ -872,6 +885,16 @@
           before: 03:00:00
         - condition: sun
           after: sunset
+        - condition: illuminance.is_value
+          target:
+            entity_id: sensor.light_outside
+          options:
+            for: 00:00:00
+            threshold:
+              type: below
+              value:
+                active_choice: number
+                number: 1000
       sequence:
       - action: light.turn_on
         metadata: {}
@@ -1615,7 +1638,7 @@
     action: script.cover_group_action
   mode: single
 - id: '1663526552935'
-  alias: Fechar Estores quando chove
+  alias: Fechar Estores Quando Chove
   description: Run the per-shutter rain-position routine while the house is empty
     and extended-away mode is off. As configured, the numeric trigger checks weather.home's
     precipitation_unit attribute against 70.
@@ -4716,10 +4739,6 @@
           number: 60
           unit_of_measurement: °C
           entity: input_number.water_heater_solar_excess_temperature
-  variables:
-    battery_discharge_limit: "{% set margin = states('sensor.solar_forecast_margin_house')
-      %} {{ 1500 if states('sensor.deye_inverter_battery') | float(0) > 90\n   and
-      is_number(margin) and margin | float(0) > 0 else 750 }}"
   conditions:
   - condition: climate.is_hvac_mode
     target:
@@ -4727,6 +4746,12 @@
     options:
       hvac_mode:
       - 'off'
+  - condition: switch.is_off
+    target:
+      entity_id: input_boolean.water_heater_solar_surplus_control
+    options:
+      behavior: any
+      for: 00:00:00
   - condition: switch.is_on
     target:
       entity_id: switch.water_heater
@@ -4751,6 +4776,10 @@
     target:
       entity_id: switch.water_heater
     data: {}
+  variables:
+    battery_discharge_limit: "{% set margin = states('sensor.solar_forecast_margin_house')
+      %} {{ 1500 if states('sensor.deye_inverter_battery') | float(0) > 90\n   and
+      is_number(margin) and margin | float(0) > 0 else 750 }}"
   mode: single
 - id: '1751200610784'
   alias: AC Sala - Ligar de Tarde no Verão
@@ -5738,30 +5767,41 @@
   mode: single
 - id: '1784409320305'
   alias: Solar - Time Of Use Manhã
-  description: Adjust the inverter's morning battery reserve target when the remaining
-    solar forecast is favorable.
+  description: Adjust the morning battery reserve based on solar forecast.
   triggers:
   - trigger: sun.sunrise
     options:
       offset:
-        hours: 1
+        days: 0
+        hours: -2
         minutes: 0
         seconds: 0
-        days: 0
-      offset_type: before
-  - trigger: time
-    at: 07:00:00
   conditions:
   - condition: numeric_state
-    entity_id: sensor.solar_forecast_today_remaining
-    above: 20
+    entity_id: sensor.deye_inverter_battery
+    above: 10
   actions:
-  - action: number.set_value
-    metadata: {}
-    target:
-      entity_id: number.deye_inverter_time_of_use_soc
-    data:
-      value: '20'
+  - if:
+    - condition: numeric_state
+      entity_id: sensor.solar_forecast_today_remaining
+      above: 20
+    then:
+    - action: number.set_value
+      target:
+        entity_id: number.deye_inverter_time_of_use_soc
+      data:
+        value: 20
+    else:
+    - if:
+      - condition: numeric_state
+        entity_id: sensor.solar_forecast_today_remaining
+        above: 15
+      then:
+      - action: number.set_value
+        target:
+          entity_id: number.deye_inverter_time_of_use_soc
+        data:
+          value: 30
   mode: single
 - id: '1784409484271'
   alias: Solar - Time Of Use Noite
@@ -5776,7 +5816,7 @@
     target:
       entity_id: number.deye_inverter_time_of_use_soc
     data:
-      value: '40'
+      value: '30'
   mode: single
 - id: '1784409525727'
   alias: Solar - Time Of Use Dia
@@ -5872,7 +5912,16 @@
         type: above
         value:
           active_choice: number
-          number: 96
+          number: 90
+  - trigger: battery.level_crossed_threshold
+    target:
+      entity_id: sensor.deye_inverter_battery
+    options:
+      threshold:
+        type: above
+        value:
+          active_choice: number
+          number: 94
   - trigger: battery.level_crossed_threshold
     target:
       entity_id: sensor.deye_inverter_battery
@@ -5925,7 +5974,7 @@
           type: above
           value:
             active_choice: number
-            number: 95
+            number: 90
     - condition: numeric_state
       entity_id: sensor.solar_forecast_today_remaining
       above: 25
@@ -6142,4 +6191,36 @@
       entity_id: automation.water_heater_switch_on_one_off_9_nov_2026_14_18_55
     data:
       stop_actions: false
+  mode: single
+- id: '1796482158676'
+  alias: switch_trigger_bedroom_ricardo_bed
+  description: ''
+  triggers:
+  - trigger: event.received
+    target:
+      device_id: 49bacae800f40e33c068d9a6ac93c240
+    options:
+      event_type:
+      - btn_down
+  conditions: []
+  actions:
+  - if:
+    - condition: light.is_on
+      target:
+        entity_id: light.bedroom_ricardo
+      options:
+        behavior: any
+        for: 00:00:00
+    then:
+    - action: light.turn_off
+      metadata: {}
+      target:
+        entity_id: light.bedroom_ricardo
+      data: {}
+    else:
+    - action: light.toggle
+      metadata: {}
+      target:
+        entity_id: light.bedroom_ricardo_lamp
+      data: {}
   mode: single

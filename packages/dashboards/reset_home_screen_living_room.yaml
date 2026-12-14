@@ -24,6 +24,10 @@ automation:
           - binary_sensor.notify_home
         to: "off"
         trigger: state
+      - entity_id:
+          - binary_sensor.motion_sensor_living_room_group
+        to: "off"
+        trigger: state
     conditions:
       - condition: not
         conditions:
