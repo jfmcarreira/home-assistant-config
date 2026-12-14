@@ -63,13 +63,9 @@ lights_arriving_home:
       value: Aguardar a Porta Abrir
   - parallel:
     - sequence:
-      - wait_for_trigger:
-        - entity_id:
-          - binary_sensor.kitchen_door
-          to: 'on'
-          trigger: state
+      - wait_template: "{{ is_state('binary_sensor.kitchen_door', 'on') }}"
         timeout:
-          minutes: 5
+          minutes: 10
       - action: input_text.set_value
         target:
           entity_id: input_text.script_step_message
@@ -87,10 +83,7 @@ lights_arriving_home:
           to: 'off'
           trigger: state
         timeout:
-          hours: 0
-          minutes: 20
-          seconds: 0
-          milliseconds: 0
+          minutes: 10
       - target:
           entity_id:
           - light.exterior_wall_side
@@ -104,13 +97,9 @@ lights_arriving_home:
         data:
           value: ''
     - sequence:
-      - wait_for_trigger:
-        - entity_id:
-          - binary_sensor.kitchen_door
-          to: 'on'
-          trigger: state
+      - wait_template: "{{ is_state('binary_sensor.kitchen_door', 'on') }}"
         timeout:
-          minutes: 2
+          minutes: 10
         continue_on_timeout: false
       - if:
         - condition: state
