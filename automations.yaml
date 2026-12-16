@@ -4672,11 +4672,17 @@
               unit_of_measurement: °C
   - condition: not
     conditions:
-    - condition: state
-      entity_id: weather.home
-      state:
-      - sunny
-      - exceptional
+    - condition: and
+      conditions:
+      - condition: state
+        entity_id: weather.home
+        state:
+        - sunny
+        - exceptional
+      - condition: numeric_state
+        entity_id: weather.home
+        value_template: '{{ state.attributes.get(''temperature'') | float(0) }}'
+        above: 30
   actions:
   - action: switch.turn_on
     metadata: {}
