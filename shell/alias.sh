@@ -1,5 +1,5 @@
-alias ls='/bin/ls -h -G'
-alias ll='/bin/ls -hvl -G'
+alias ls='/bin/ls -h'
+alias ll='/bin/ls -hvl'
 
 # Alias for Git
 alias czc='cz commit'
