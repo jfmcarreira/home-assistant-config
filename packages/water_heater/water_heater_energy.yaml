@@ -12,6 +12,9 @@ template:
           {% set ratio = states('sensor.house_solar_ratio') | float(0) %}
           {% set power = max(0, power) %}
           {% set ratio = max(0, min(1, ratio)) %}
+          {% if is_state('input_boolean.water_heater_solar_surplus_control', 'on') %}
+            {% set ratio = 1 %}
+          {% endif %}
           {{ power * ratio }}
 
       - name: Water Heater Grid Power
@@ -26,4 +29,7 @@ template:
           {% set ratio = states('sensor.house_solar_ratio') | float(0) %}
           {% set power = max(0, power) %}
           {% set ratio = max(0, min(1, ratio)) %}
+          {% if is_state('input_boolean.water_heater_solar_surplus_control', 'on') %}
+            {% set ratio = 1 %}
+          {% endif %}
           {{ power * (1 - ratio) }}
