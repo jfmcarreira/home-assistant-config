@@ -20,7 +20,7 @@ template:
           {% set forecast = states('sensor.solar_forecast_today_remaining') | float(0) %}
           {% set refill = states('sensor.battery_energy_left_to_charge') | float(0) %}
           {% set house = states('sensor.battery_remaining_energy_until_sunset') | float(0) %}
-          {{ forecast - (refill + house) - 0.5 }}
+          {{ [0, forecast - (refill + house) - 0.5] | max }}
         availability: >-
           {{ is_number(states('sensor.solar_forecast_today_remaining'))
              and is_number(states('sensor.battery_energy_left_to_charge'))

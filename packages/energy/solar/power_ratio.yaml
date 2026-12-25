@@ -23,4 +23,4 @@ template:
           {% endif %}
 
           {% set solar = max(0, min(pv, house - grid)) %}
-          {{ solar / house if house > 0 else 0 }}
+          {{ (solar / house) | round(2) if house > 0 else 0 }}
