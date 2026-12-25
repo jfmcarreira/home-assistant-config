@@ -197,6 +197,7 @@
         area: outside
       - entity_id: light.*dashboard_screen
       - entity_id: light.*dasboard_screen
+      - entity_id: light.*clock*
       - options: {}
         entity_id: light.*presence
       - options: {}
