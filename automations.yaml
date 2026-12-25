@@ -894,7 +894,7 @@
               type: below
               value:
                 active_choice: number
-                number: 1000
+                number: 4000
       sequence:
       - action: light.turn_on
         metadata: {}
@@ -1431,14 +1431,14 @@
       - wed
       - thu
       - fri
-- alias: AC Sala - Desligar Noite
-  id: '1705327069565'
+- id: '1705327069565'
+  alias: AC Sala - Desligar Noite
   description: Stop living-room air conditioning at 03:00 using the scheduled shutdown
     blueprint, including weekends.
   use_blueprint:
     path: hvac/hvac_time_turn_off.yaml
     input:
-      schedule: 03:00:00
+      schedule: 02:00:00
       hvac_unit:
       - climate.living_room
       run_on_weekends: true
@@ -4530,9 +4530,6 @@
 
       '
   actions:
-  - condition: state
-    entity_id: binary_sensor.water_heater_panel_heating
-    state: 'off'
   - condition: numeric_state
     entity_id:
     - sensor.temperature_water_heater_top
@@ -4605,8 +4602,6 @@
   - trigger: time
     at: '13:00:00'
   conditions:
-  - condition: time
-    after: '12:00:00'
   - condition: switch.is_off
     target:
       entity_id: switch.water_heater
@@ -5830,7 +5825,10 @@
   triggers:
   - trigger: time
     at: '12:00:00'
-  conditions: []
+  conditions:
+  - condition: numeric_state
+    entity_id: number.deye_inverter_time_of_use_soc
+    below: 50
   actions:
   - action: number.set_value
     metadata: {}
