@@ -1,0 +1,4947 @@
+title: HallDashboard
+icon: mdi:home-roof
+created_size:
+  width: 962
+  height: 601
+popup_position: center
+spacing:
+  cards: 6
+  sections: 8
+idle_return:
+  view: main
+  seconds: 120
+docks:
+- edge: left
+  size: 310
+  alignment: center
+  margins:
+    top: 0
+    left: 0
+    right: 0
+    bottom: 0
+  spacing:
+    cards: 8
+  cards:
+  - type: clock-weather
+    entity: weather.home
+    time_format: '24'
+    show_current: true
+    tap_action:
+      action: navigate
+      navigation_path: main
+    hold_action:
+      action: more-info
+    forecast_rows: 4
+    grid_options:
+      columns: 12
+    text_scale: 120
+  - type: grid
+    columns: 3
+    cards:
+    - type: button
+      icon: mdi:lightbulb-group
+      show_name: false
+      show_state: false
+      tap_action:
+        action: navigate
+        navigation_path: panel-lights
+      hold_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          area_id:
+          - bathroom_rc
+          - bathroom_main
+          - kitchen
+          - office
+          - outside
+          - hall
+          - stairs
+          - laundry
+          - living_room
+          - master_bedroom
+          - bedroom_ricardo
+      grid_options:
+        columns: 3
+    - type: button
+      icon: mdi:window-shutter
+      show_name: false
+      show_state: false
+      tap_action:
+        action: navigate
+        navigation_path: panel-covers
+      grid_options:
+        columns: 3
+    - type: button
+      icon: mdi:robot-vacuum
+      show_name: false
+      show_state: false
+      tap_action:
+        action: navigate
+        navigation_path: panel-roborock
+      grid_options:
+        columns: 3
+    grid_options:
+      columns: 12
+    icon_scale: 230
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+    - type: button
+      icon: mdi:grass
+      show_name: false
+      show_state: false
+      tap_action:
+        action: navigate
+        navigation_path: panel-exterior
+    - type: button
+      icon: mdi:water-boiler
+      show_name: false
+      show_state: false
+      tap_action:
+        action: navigate
+        navigation_path: panel-water-heater
+    - type: button
+      entity: switch.air_conditioner
+      icon: mdi:radiator
+      show_name: false
+      show_state: false
+      tap_action:
+        action: navigate
+        navigation_path: panel-ac
+      hold_action:
+        action: perform-action
+        perform_action: switch.turn_off
+        target:
+          entity_id: switch.air_conditioner
+    - type: button
+      icon: mdi:shower-head
+      show_name: false
+      show_state: false
+      tap_action:
+        action: navigate
+        navigation_path: panel-wc
+      grid_options:
+        columns: 3
+    grid_options:
+      columns: 12
+      rows: auto
+    icon_scale: 170
+  - type: grid
+    columns: 5
+    square: false
+    cards:
+    - type: button
+      icon: mdi:cctv
+      show_name: false
+      show_state: false
+      tap_action:
+        action: navigate
+        navigation_path: panel-cctv
+      name: Cameras
+      hold_action:
+        action: kiosk-action
+        kiosk_action:
+          type: camera_view
+          mode: show
+          viewId: default
+          viewName: Default
+    - type: button
+      icon: mdi:multimedia
+      show_name: false
+      show_state: false
+      tap_action:
+        action: navigate
+        navigation_path: panel-media
+      name: Muscia
+      hold_action:
+        action: kiosk-action
+        kiosk_action:
+          type: music_library
+    - type: button
+      entity: binary_sensor.tasks
+      icon: mdi:calendar-outline
+      show_name: false
+      show_state: false
+      tap_action:
+        action: navigate
+        navigation_path: panel-tasks
+      color_rules:
+      - conditions:
+        - condition: or
+          conditions:
+          - condition: state
+            entity: binary_sensor.wash_machine_wet_clothes
+            state: 'on'
+          - condition: state
+            entity: binary_sensor.dryer_machine_need_emtpy
+            state: 'on'
+          - condition: state
+            entity: binary_sensor.dish_wash_machine_clean
+            state: 'on'
+          - condition: state
+            entity: binary_sensor.cat_litter_box_need_change
+            state: 'on'
+          - condition: state
+            entity: binary_sensor.tasks
+            state: 'on'
+        color: amber
+      name: Taregas
+    - type: button
+      icon: mdi:calendar-sync
+      show_name: false
+      show_state: false
+      tap_action:
+        action: navigate
+        navigation_path: panel-routines
+      icon_scale: 100
+      name: Routinas
+    - type: button
+      entity: sensor.house_mode
+      icon: mdi:home-variant
+      show_name: false
+      show_state: false
+      tap_action:
+        action: navigate
+        navigation_path: panel-house
+      color_rules:
+      - conditions:
+        - condition: state
+          entity: sensor.house_mode
+          state:
+          - Night
+          - Sleep
+        icon: mdi:weather-night
+        color: indigo
+      name: Casa
+    grid_options:
+      columns: 12
+      rows: auto
+    icon_scale: 100
+views:
+- path: main
+  title: Resumo
+  icon: mdi:home-roof
+  max_columns: 1
+  sections:
+  - cards:
+    - type: gauge
+      entity: sensor.salicru_rack_ups_battery_charge
+      name: Bateria da UPS
+      unit: '%'
+      min: 0
+      max: 100
+      needle: false
+      severity:
+        green: 60
+        yellow: 20
+        red: 2
+      visibility:
+      - condition: state
+        entity: sensor.salicru_rack_ups_status
+        state: On Battery
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: markdown
+      content: "{% set nivel = states('sensor.weather_alert_wind_rain') %}\n{% set tipo = state_attr('sensor.weather_alert', 'awarenessTypeName') %}\n{% set niveis = {\n  'yellow': 'Amarelo',\n  'orange': 'Laranja',\n  'red': 'Vermelho'\n} %}\n### Alerta {{ niveis.get(nivel, 'Indisponível') }} · {{ tipo or 'Meteorológico' }}\n{{ state_attr('sensor.weather_alert', 'text') or 'Sem detalhes disponíveis.' }}\n"
+      visibility:
+      - condition: state
+        entity: sensor.weather_alert_wind_rain
+        state:
+        - yellow
+        - orange
+        - red
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: tile
+      entity: alarm_control_panel.alarmo
+      name: Alarme
+      features:
+      - type: alarm-modes
+        modes:
+        - armed_home
+        - armed_away
+        - disarmed
+      visibility:
+      - condition: state
+        entity: alarm_control_panel.alarmo
+        state_not: disarmed
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: tile
+      entity: cover.gate
+      name: Portão
+      tap_action:
+        action: perform-action
+        perform_action: cover.close_cover
+        target:
+          entity_id: cover.gate
+      visibility:
+      - condition: state
+        entity: cover.gate
+        state_not: closed
+      - condition: state
+        entity: cover.gate
+        state_not: unavailable
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: tile
+      entity: input_boolean.extended_away_mode
+      name: Modo de Férias
+      tap_action:
+        action: perform-action
+        perform_action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.extended_away_mode
+      visibility:
+      - condition: state
+        entity: input_boolean.extended_away_mode
+        state: 'on'
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: tile
+      entity: input_boolean.automation_sw_all_motion_lights
+      name: Luzes por movimento
+      tap_action:
+        action: perform-action
+        perform_action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.automation_sw_all_motion_lights
+      visibility:
+      - condition: state
+        entity: input_boolean.automation_sw_all_motion_lights
+        state: 'off'
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: tile
+      entity: input_boolean.cover_controls_bypass
+      name: Controlo dos Estores OFF
+      tap_action:
+        action: perform-action
+        perform_action: input_boolean.turn_off
+        target:
+          entity_id:
+          - input_boolean.cover_controls_bypass
+      visibility:
+      - condition: state
+        entity: input_boolean.cover_controls_bypass
+        state: 'on'
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: tile
+      entity: input_boolean.house_guest
+      name: Modo de Convidados
+      tap_action:
+        action: perform-action
+        perform_action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.house_guest
+      visibility:
+      - condition: state
+        entity: input_boolean.house_guest
+        state: 'on'
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: pill
+      entity: light.hall_presence
+      name: Presença Sótão
+      button_type: slider
+      visibility:
+      - condition: state
+        entity: light.hall_presence
+        state: 'on'
+      tap_action:
+        action: toggle
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.hallway_presence
+      name: Presença Corredor
+      button_type: slider
+      visibility:
+      - condition: state
+        entity: light.hallway_presence
+        state: 'on'
+      tap_action:
+        action: toggle
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.stairs_down
+      name: Hall das Escadas
+      button_type: slider
+      visibility:
+      - condition: state
+        entity: light.stairs_down
+        state: 'on'
+      tap_action:
+        action: toggle
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.master_bedroom_lamp
+      name: Candeeiro da Suite
+      button_type: slider
+      visibility:
+      - condition: state
+        entity: light.master_bedroom_lamp
+        state: 'on'
+      tap_action:
+        action: toggle
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.bedroom_ricardo_lamp
+      name: Candeeiro do Ricardo
+      button_type: slider
+      visibility:
+      - condition: state
+        entity: light.bedroom_ricardo_lamp
+        state: 'on'
+      tap_action:
+        action: toggle
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.kitchen
+      name: Cozinha
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.kitchen
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.kitchen
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.laundry
+      name: Lavandaria
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.laundry
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.laundry
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.office
+      name: Escritório
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.office
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.office
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.bedroom_rc
+      name: Quarto de Arrumos
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.bedroom_rc
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.bedroom_rc
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.master_bedroom
+      name: Suite
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.master_bedroom
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.master_bedroom
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.bedroom_ricardo
+      name: Quarto do Ricardo
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.bedroom_ricardo
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.bedroom_ricardo
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.bedroom_henrique
+      name: Quarto do Henrique
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.bedroom_henrique
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.bedroom_henrique
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.main_bathroom
+      name: Casa de Banho Principal
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.main_bathroom
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.main_bathroom
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.master_bedroom_bathroom
+      name: Casa de Banho da Suite
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.master_bedroom_bathroom
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.master_bedroom_bathroom
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.bathroom_rc
+      name: Casa de Banho R/C
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.bathroom_rc
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.bathroom_rc
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.living_room
+      name: Sala
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.living_room
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.living_room
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.doorway
+      name: Entrada
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.doorway
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.doorway
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.hallway
+      name: Corredor
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.hallway
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.hallway
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.stairs_wall
+      name: Parede
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.stairs_wall
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.stairs_wall
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.stairs_lamp
+      name: Escadas
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.stairs_lamp
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.stairs_lamp
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.hall
+      name: Sótão
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.hall
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.hall
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.hall_side
+      name: Lateral
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.hall_side
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.hall_side
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.outside_group
+      name: Exterior
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.outside_group
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.outside_group
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: light.storage
+      name: Arrumos
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: light.storage
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: light.turn_off
+        target:
+          entity_id: light.storage
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: fan.main_bathroom
+      name: WC Principal
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: fan.main_bathroom
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: fan.turn_off
+        target:
+          entity_id: fan.main_bathroom
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: fan.bathroom_master_bedroom
+      name: WC Suite
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: fan.bathroom_master_bedroom
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: fan.turn_off
+        target:
+          entity_id: fan.bathroom_master_bedroom
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: pill
+      entity: fan.bathroom_rc
+      name: WC Serviço
+      button_type: switch
+      visibility:
+      - condition: state
+        entity: fan.bathroom_rc
+        state: 'on'
+      tap_action:
+        action: perform-action
+        perform_action: fan.turn_off
+        target:
+          entity_id: fan.bathroom_rc
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: tile
+      entity: humidifier.portable_dehumidifier
+      name: Desumidificador
+      state_content:
+      - state
+      - current_humidity
+      - humidity
+      tap_action:
+        action: more-info
+      hold_action:
+        action: more-info
+      visibility:
+      - condition: state
+        entity: humidifier.portable_dehumidifier
+        state_not: 'off'
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: thermostat
+      entity: climate.portable_heater
+      name: Aquecedor portátil
+      layout: compact
+      visibility:
+      - condition: state
+        entity: climate.portable_heater
+        state_not: 'off'
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: tile
+      entity: vacuum.roborock
+      name: Roborock
+      features:
+      - type: vacuum-commands
+        commands:
+        - start_pause
+        - stop
+        - locate
+      features_position: inline
+      tap_action:
+        action: navigate
+        navigation_path: panel-roborock
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: glance
+      columns: 4
+      entities:
+      - entity: sensor.temperature_bedrooms
+        name: Quartos
+      - entity: sensor.humidity_average_bedrooms
+        name: Humidade
+      - entity: sensor.temperature_outside
+        name: Rua
+      - entity: sensor.humidity_outside
+        name: Hum. rua
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: glance
+      columns: 4
+      entities:
+      - entity: sensor.house_power_grid
+        name: Rede
+        tap_action:
+          action: navigate
+          navigation_path: '#energia'
+      - entity: sensor.deye_inverter_pv_power
+        name: Solar
+        tap_action:
+          action: navigate
+          navigation_path: '#solar'
+      - entity: sensor.deye_inverter_battery_power
+        name: Bateria
+        tap_action:
+          action: more-info
+      - entity: sensor.deye_inverter_battery
+        name: Bateria
+      grid_options:
+        columns: 12
+    - type: popup
+      hash: '#energia'
+      name: Energia
+      cards:
+      - type: energy-flow
+        layout: flow
+        source: card
+        grid:
+          entity: sensor.house_power_grid
+          name: Rede
+        solar:
+          entity: sensor.deye_inverter_pv_power
+          name: Solar
+        battery:
+          entity: sensor.deye_inverter_battery_power
+          name: Bateria
+          level_entity: sensor.deye_inverter_battery
+        home:
+          entity: sensor.house_power_consumption
+          name: Casa
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: mini-graph
+        entities:
+        - entity: sensor.house_power_grid
+          name: Rede
+          color: '#9280DD'
+        - entity: sensor.deye_inverter_pv_power
+          name: Solar
+          color: '#E8A322'
+        - entity: sensor.deye_inverter_battery_power
+          name: Bateria
+          color: '#08AB89'
+        - entity: sensor.house_power_consumption
+          name: Casa
+          color: '#3787D6'
+        hours_to_show: 24
+        points_per_hour: 10
+        height: 120
+        aggregate_func: avg
+        line_width: 2
+        show:
+          legend: true
+          state: false
+          fill: false
+          labels: true
+          time_labels: true
+        grid_options:
+          columns: 12
+          rows: auto
+    - type: popup
+      hash: '#solar'
+      name: Produção solar
+      cards:
+      - type: glance
+        columns: 2
+        entities:
+        - entity: sensor.solar_forecast_today_remaining
+          name: Produção restante
+        - entity: sensor.battery_time_left_to_discharge
+          name: Descarga
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: entities
+        title: Forecast.solar
+        entities:
+        - entity: sensor.forecast_solar_forecast_today
+          name: Hoje
+        - entity: sensor.forecast_solar_forecast_tomorrow
+          name: Amanhã
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: entities
+        title: Solcast
+        entities:
+        - entity: sensor.solcast_pv_forecast_today
+          name: Hoje
+        - entity: sensor.solcast_pv_forecast_tomorrow
+          name: Amanhã
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: mini-graph
+        entities:
+        - entity: sensor.deye_inverter_pv_power
+          name: Solar
+          color: '#E8A322'
+        hours_to_show: 24
+        points_per_hour: 6
+        height: 120
+        aggregate_func: avg
+        line_width: 2
+        show:
+          legend: true
+          state: false
+          fill: false
+          labels: true
+          time_labels: true
+        grid_options:
+          columns: 12
+          rows: auto
+- path: panel-lights
+  title: Luzes
+  icon: mdi:lightbulb-group
+  max_columns: 1
+  sections:
+  - cards:
+    - type: heading
+      heading: Luzes
+      heading_style: title
+      icon: mdi:lightbulb-group
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: button
+      grid_options:
+        columns: 12
+      name: Desligar Tudo
+      icon: mdi:lightbulb-group-off-outline
+      color_rules:
+      - conditions:
+        - condition: state
+    - type: grid
+      columns: 2
+      cards:
+      - type: pill
+        entity: light.kitchen
+        name: Cozinha
+        button_type: switch
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: navigate
+          navigation_path: '#luz-kitchen'
+        sub_button:
+        - entity: light.kitchen
+          icon: mdi:chevron-right
+          show_state: false
+          show_name: false
+          tap_action:
+            action: navigate
+            navigation_path: '#luz-kitchen'
+      - type: pill
+        entity: light.living_room_hallway_group
+        name: Sala
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: navigate
+          navigation_path: '#luz-living-room-hallway-group'
+        sub_button:
+        - entity: light.living_room_hallway_group
+          icon: mdi:chevron-right
+          show_state: false
+          show_name: false
+          tap_action:
+            action: navigate
+            navigation_path: '#luz-living-room-hallway-group'
+        grid_options:
+          columns: 6
+          rows: 1
+      - type: pill
+        entity: light.stairs_group
+        name: Escadas
+        button_type: switch
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: navigate
+          navigation_path: '#luz-stairs-group'
+        sub_button:
+        - entity: light.stairs_group
+          icon: mdi:chevron-right
+          show_state: false
+          show_name: false
+          tap_action:
+            action: navigate
+            navigation_path: '#luz-stairs-group'
+      - type: pill
+        entity: light.laundry
+        name: Lavandaria
+        button_type: switch
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: navigate
+          navigation_path: '#luz-laundry'
+        sub_button:
+        - entity: light.laundry
+          icon: mdi:chevron-right
+          show_state: false
+          show_name: false
+          tap_action:
+            action: navigate
+            navigation_path: '#luz-laundry'
+      - type: pill
+        entity: light.office
+        name: Escritório
+        button_type: switch
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: navigate
+          navigation_path: '#luz-office'
+        sub_button:
+        - entity: light.office
+          icon: mdi:chevron-right
+          show_state: false
+          show_name: false
+          tap_action:
+            action: navigate
+            navigation_path: '#luz-office'
+      - type: pill
+        entity: light.bedroom_rc
+        name: Quarto de Arrumos
+        button_type: switch
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: navigate
+          navigation_path: '#luz-bedroom-rc'
+        sub_button:
+        - entity: light.bedroom_rc
+          icon: mdi:chevron-right
+          show_state: false
+          show_name: false
+          tap_action:
+            action: navigate
+            navigation_path: '#luz-bedroom-rc'
+      - type: pill
+        entity: light.hall_group
+        name: Sótão
+        button_type: switch
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: navigate
+          navigation_path: '#luz-hall-group'
+        sub_button:
+        - entity: light.hall_group
+          icon: mdi:chevron-right
+          show_state: false
+          show_name: false
+          tap_action:
+            action: navigate
+            navigation_path: '#luz-hall-group'
+      - type: pill
+        entity: light.master_bedroom
+        name: Suite
+        button_type: switch
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: navigate
+          navigation_path: '#luz-master-bedroom'
+        sub_button:
+        - entity: light.master_bedroom
+          icon: mdi:chevron-right
+          show_state: false
+          show_name: false
+          tap_action:
+            action: navigate
+            navigation_path: '#luz-master-bedroom'
+      - type: pill
+        entity: light.bedroom_ricardo
+        name: Ricardo
+        button_type: switch
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: navigate
+          navigation_path: '#luz-bedroom-ricardo'
+        sub_button:
+        - entity: light.bedroom_ricardo
+          icon: mdi:chevron-right
+          show_state: false
+          show_name: false
+          tap_action:
+            action: navigate
+            navigation_path: '#luz-bedroom-ricardo'
+      - type: pill
+        entity: light.bedroom_henrique
+        name: Henrique
+        button_type: switch
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: navigate
+          navigation_path: '#luz-bedroom-henrique'
+        sub_button:
+        - entity: light.bedroom_henrique
+          icon: mdi:chevron-right
+          show_state: false
+          show_name: false
+          tap_action:
+            action: navigate
+            navigation_path: '#luz-bedroom-henrique'
+      - type: pill
+        entity: light.main_bathroom
+        name: WC Principal
+        button_type: switch
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: navigate
+          navigation_path: '#luz-main-bathroom'
+        sub_button:
+        - entity: light.main_bathroom
+          icon: mdi:chevron-right
+          show_state: false
+          show_name: false
+          tap_action:
+            action: navigate
+            navigation_path: '#luz-main-bathroom'
+      - type: pill
+        entity: light.master_bedroom_bathroom
+        name: WC da Suite
+        button_type: switch
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: navigate
+          navigation_path: '#luz-master-bedroom-bathroom'
+        sub_button:
+        - entity: light.master_bedroom_bathroom
+          icon: mdi:chevron-right
+          show_state: false
+          show_name: false
+          tap_action:
+            action: navigate
+            navigation_path: '#luz-master-bedroom-bathroom'
+      - type: pill
+        entity: light.bathroom_rc
+        name: WC R/C
+        button_type: switch
+        show_state: false
+        tap_action:
+          action: toggle
+        hold_action:
+          action: navigate
+          navigation_path: '#luz-bathroom-rc'
+        sub_button:
+        - entity: light.bathroom_rc
+          icon: mdi:chevron-right
+          show_state: false
+          show_name: false
+          tap_action:
+            action: navigate
+            navigation_path: '#luz-bathroom-rc'
+      grid_options:
+        columns: 12
+      text_scale: 120
+    - type: popup
+      hash: '#luz-kitchen'
+      name: Luzes da Cozinha
+      cards:
+      - type: template
+        entity: automation.lights_motion_kitchen
+        icon: mdi:lightbulb-auto-outline
+        primary: Iluminação automática
+        secondary: '{{ ''Em execução'' if state_attr(''automation.lights_motion_kitchen'', ''current'') | int(0) > 0 else (''Ativa'' if is_state(''automation.lights_motion_kitchen'', ''on'') else ''Inativa'') }}'
+        tap_action:
+          action: more-info
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.kitchen_led
+        show_power: true
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.kitchen_window
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.kitchen_pantry
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      entity: light.kitchen
+      icon: mdi:lightbulb-group
+    - type: popup
+      hash: '#luz-living-room-hallway-group'
+      name: Luzes da Sala/Corredor
+      cards:
+      - type: light
+        entity: light.living_room
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.living_room_window
+        show_power: true
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.living_room_table
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.doorway
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.hallway
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.hallway_presence
+        show_power: true
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      entity: light.living_room_hallway_group
+      icon: mdi:lightbulb-group
+    - type: popup
+      hash: '#luz-stairs-group'
+      name: Luzes das Escadas
+      cards:
+      - type: light
+        entity: light.stairs_lamp
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.stairs_wall
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.stairs_down
+        show_power: true
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      entity: light.stairs_group
+      icon: mdi:lightbulb-group
+    - type: popup
+      hash: '#luz-laundry'
+      name: Luzes da Lavandaria
+      cards:
+      - type: template
+        entity: automation.lights_motion_laundry
+        icon: mdi:lightbulb-auto-outline
+        primary: Iluminação automática
+        secondary: '{{ ''Em execução'' if state_attr(''automation.lights_motion_laundry'', ''current'') | int(0) > 0 else (''Ativa'' if is_state(''automation.lights_motion_laundry'', ''on'') else ''Inativa'') }}'
+        tap_action:
+          action: more-info
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.laundry_main
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.laundry_extra
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      entity: light.laundry
+      icon: mdi:lightbulb-group
+    - type: popup
+      hash: '#luz-office'
+      name: Luzes do Escritório
+      cards:
+      - type: template
+        entity: automation.lights_motion_office
+        icon: mdi:lightbulb-auto-outline
+        primary: Iluminação automática
+        secondary: '{{ ''Em execução'' if state_attr(''automation.lights_motion_office'', ''current'') | int(0) > 0 else (''Ativa'' if is_state(''automation.lights_motion_office'', ''on'') else ''Inativa'') }}'
+        tap_action:
+          action: more-info
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.office_main
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.office_extra
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      entity: light.office
+      icon: mdi:lightbulb-group
+    - type: popup
+      hash: '#luz-bedroom-rc'
+      name: Luzes do Quarto de Arrumos
+      cards:
+      - type: template
+        entity: automation.lights_motion_bedroom_rc
+        icon: mdi:lightbulb-auto-outline
+        primary: Iluminação automática
+        secondary: '{{ ''Em execução'' if state_attr(''automation.lights_motion_bedroom_rc'', ''current'') | int(0) > 0 else (''Ativa'' if is_state(''automation.lights_motion_bedroom_rc'', ''on'') else ''Inativa'') }}'
+        tap_action:
+          action: more-info
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.bedroom_rc_closet
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.bedroom_rc_wall
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      entity: light.bedroom_rc
+      icon: mdi:lightbulb-group
+    - type: popup
+      hash: '#luz-hall-group'
+      name: Luzes do Sótão
+      cards:
+      - type: light
+        entity: light.hall_presence
+        show_power: true
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.hall
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.hall_side
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      entity: light.hall_group
+      icon: mdi:lightbulb-group
+    - type: popup
+      hash: '#luz-master-bedroom'
+      name: Luzes da Suite
+      cards:
+      - type: light
+        entity: light.master_bedroom_lamp
+        show_power: true
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.master_bedroom_entry
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.master_bedroom_closet
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.master_bedroom_ceiling
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.master_bedroom_bed_wall
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.master_bedroom_bed_window
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      entity: light.master_bedroom
+      icon: mdi:lightbulb-group
+    - type: popup
+      hash: '#luz-bedroom-ricardo'
+      name: Luzes do Quarto do Ricardo
+      cards:
+      - type: light
+        entity: light.bedroom_ricardo_ceiling
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.bedroom_ricardo_closet
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.bedroom_ricardo_lamp
+        show_power: true
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      entity: light.bedroom_ricardo
+      icon: mdi:lightbulb-group
+    - type: popup
+      hash: '#luz-bedroom-henrique'
+      name: Luzes do Quarto do Henrique
+      cards:
+      - type: light
+        entity: light.bedroom_henrique_ceiling
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.bedroom_henrique_closet
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      entity: light.bedroom_henrique
+      icon: mdi:lightbulb-group
+    - type: popup
+      hash: '#luz-main-bathroom'
+      name: Luzes da Casa de Banho Principal
+      cards:
+      - type: light
+        entity: light.main_bathroom_ceiling
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.main_bathroom_led
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      entity: light.main_bathroom
+      icon: mdi:lightbulb-group
+    - type: popup
+      hash: '#luz-master-bedroom-bathroom'
+      name: Luzes da Casa de Banho da Suite
+      cards:
+      - type: light
+        entity: light.master_bedroom_bathroom_ceiling
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.master_bedroom_bathroom_led
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      entity: light.master_bedroom_bathroom
+      icon: mdi:lightbulb-group
+    - type: popup
+      hash: '#luz-bathroom-rc'
+      name: Luzes da Casa de Banho R/C
+      cards:
+      - type: template
+        entity: automation.lights_motion_bathroom_rc
+        icon: mdi:lightbulb-auto-outline
+        primary: Iluminação automática
+        secondary: '{{ ''Em execução'' if state_attr(''automation.lights_motion_bathroom_rc'', ''current'') | int(0) > 0 else (''Ativa'' if is_state(''automation.lights_motion_bathroom_rc'', ''on'') else ''Inativa'') }}'
+        tap_action:
+          action: more-info
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.bathroom_rc_ceiling
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: light
+        entity: light.bathroom_rc_led
+        show_power: true
+        show_slider: false
+        show_color_temp_control: true
+        show_color_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      entity: light.bathroom_rc
+      icon: mdi:lightbulb-group
+- path: panel-covers
+  title: Estores
+  icon: mdi:window-shutter
+  max_columns: 1
+  sections:
+  - cards:
+    - type: heading
+      heading: Estores
+      heading_style: title
+      icon: mdi:window-shutter
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: button
+        name: Abrir Todos
+        icon: mdi:window-shutter-open
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: cover.open_cover
+          target:
+            entity_id: cover.all_house
+        layout: horizontal
+      - type: button
+        name: Fechar Todos
+        icon: mdi:window-shutter
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: cover.close_cover
+          target:
+            entity_id: cover.all_house
+        layout: horizontal
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: cover.master_bedroom
+        name: Suite
+        icon: mdi:bed-double
+        tap_action:
+          action: navigate
+          navigation_path: '#estore-master-bedroom'
+        hold_action:
+          action: more-info
+        features:
+        - type: cover-open-close
+      - type: tile
+        entity: cover.bedroom_ricardo
+        name: Ricardo
+        icon: mdi:human-child
+        tap_action:
+          action: navigate
+          navigation_path: '#estore-bedroom-ricardo'
+        hold_action:
+          action: more-info
+        features:
+        - type: cover-open-close
+      - type: tile
+        entity: cover.bedroom_henrique
+        name: Henrique
+        icon: mdi:baby
+        tap_action:
+          action: navigate
+          navigation_path: '#estore-bedroom-henrique'
+        hold_action:
+          action: more-info
+        features:
+        - type: cover-open-close
+      - type: tile
+        entity: cover.stairs
+        name: Escadas
+        icon: mdi:stairs
+        tap_action:
+          action: navigate
+          navigation_path: '#estore-stairs'
+        hold_action:
+          action: more-info
+        features:
+        - type: cover-open-close
+      - type: tile
+        entity: cover.living_room
+        name: Sala
+        icon: mdi:sofa
+        tap_action:
+          action: navigate
+          navigation_path: '#estore-living-room'
+        hold_action:
+          action: more-info
+        features:
+        - type: cover-open-close
+      - type: tile
+        entity: cover.office
+        name: Escritório
+        icon: mdi:desk
+        tap_action:
+          action: navigate
+          navigation_path: '#estore-office'
+        hold_action:
+          action: more-info
+        features:
+        - type: cover-open-close
+      - type: tile
+        entity: cover.kitchen
+        name: Cozinha
+        icon: mdi:stove
+        tap_action:
+          action: navigate
+          navigation_path: '#estore-kitchen'
+        hold_action:
+          action: more-info
+        features:
+        - type: cover-open-close
+      - type: tile
+        entity: cover.laundry
+        name: Lavandaria
+        icon: mdi:washing-machine
+        tap_action:
+          action: navigate
+          navigation_path: '#estore-laundry'
+        hold_action:
+          action: more-info
+        features:
+        - type: cover-open-close
+      - type: tile
+        entity: cover.bedroom_rc
+        name: Quarto de Arrumos
+        icon: mdi:wardrobe
+        tap_action:
+          action: navigate
+          navigation_path: '#estore-bedroom-rc'
+        hold_action:
+          action: more-info
+        features:
+        - type: cover-open-close
+      - type: tile
+        entity: cover.bathroom
+        name: Casa de Banho
+        icon: mdi:toilet
+        tap_action:
+          action: navigate
+          navigation_path: '#estore-bathroom'
+        hold_action:
+          action: more-info
+        features:
+        - type: cover-open-close
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: popup
+      hash: '#estore-master-bedroom'
+      name: Estore da Suite
+      cards:
+      - type: cover
+        entity: cover.master_bedroom
+        name: Suite
+        icon: mdi:bed-double
+        layout: horizontal
+        show_buttons_control: true
+        show_position_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: button
+          name: Parcial
+          icon: mdi:window-shutter
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_master_bedroom_minimal_open_cover
+        - type: button
+          name: A meio
+          icon: mdi:window-shutter-open
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_master_bedroom_middle_open_cover
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: tile
+        entity: select.cover_master_bedroom_last_action
+        name: Última ação
+        features:
+        - type: select-options
+          style: dropdown
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: markdown
+        text_only: true
+        content: '{%- set ns = namespace(rows=[]) -%}
+
+          {% for s in (states.input_boolean | list + states.number | list + states.input_number | list) | sort(attribute=''name'') -%}
+
+          {% if s.entity_id is match(''^(input_boolean[.]cover_control_.*_|(input_number|number)[.].*_position_)master_bedroom$'') -%}
+
+          {% set ns.rows = ns.rows + [''- '' ~ s.name ~ '' · '' ~ s.state ~ (s.attributes.unit_of_measurement | default(''''))] -%}
+
+          {%- endif -%}
+
+          {%- endfor -%}
+
+          {{ ns.rows | join(''\n'') }}'
+        grid_options:
+          columns: 12
+          rows: auto
+    - type: popup
+      hash: '#estore-bedroom-ricardo'
+      name: Estore do Quarto do Ricardo
+      cards:
+      - type: cover
+        entity: cover.bedroom_ricardo
+        name: Quarto do Ricardo
+        icon: mdi:human-child
+        layout: horizontal
+        show_buttons_control: true
+        show_position_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: button
+          name: Parcial
+          icon: mdi:window-shutter
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_bedroom_ricardo_minimal_open_cover
+        - type: button
+          name: A meio
+          icon: mdi:window-shutter-open
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_bedroom_ricardo_middle_open_cover
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: tile
+        entity: select.cover_bedroom_ricardo_last_action
+        name: Última ação
+        features:
+        - type: select-options
+          style: dropdown
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: markdown
+        text_only: true
+        content: '{%- set ns = namespace(rows=[]) -%}
+
+          {% for s in (states.input_boolean | list + states.number | list + states.input_number | list) | sort(attribute=''name'') -%}
+
+          {% if s.entity_id is match(''^(input_boolean[.]cover_control_.*_|(input_number|number)[.].*_position_)bedroom_ricardo$'') -%}
+
+          {% set ns.rows = ns.rows + [''- '' ~ s.name ~ '' · '' ~ s.state ~ (s.attributes.unit_of_measurement | default(''''))] -%}
+
+          {%- endif -%}
+
+          {%- endfor -%}
+
+          {{ ns.rows | join(''\n'') }}'
+        grid_options:
+          columns: 12
+          rows: auto
+    - type: popup
+      hash: '#estore-bedroom-henrique'
+      name: Estore do Quarto do Henrique
+      cards:
+      - type: cover
+        entity: cover.bedroom_henrique
+        name: Quarto do Henrique
+        icon: mdi:baby
+        layout: horizontal
+        show_buttons_control: true
+        show_position_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: button
+          name: Parcial
+          icon: mdi:window-shutter
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_bedroom_henrique_minimal_open_cover
+        - type: button
+          name: A meio
+          icon: mdi:window-shutter-open
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_bedroom_henrique_middle_open_cover
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: tile
+        entity: select.cover_bedroom_henrique_last_action
+        name: Última ação
+        features:
+        - type: select-options
+          style: dropdown
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: markdown
+        text_only: true
+        content: '{%- set ns = namespace(rows=[]) -%}
+
+          {% for s in (states.input_boolean | list + states.number | list + states.input_number | list) | sort(attribute=''name'') -%}
+
+          {% if s.entity_id is match(''^(input_boolean[.]cover_control_.*_|(input_number|number)[.].*_position_)bedroom_henrique$'') -%}
+
+          {% set ns.rows = ns.rows + [''- '' ~ s.name ~ '' · '' ~ s.state ~ (s.attributes.unit_of_measurement | default(''''))] -%}
+
+          {%- endif -%}
+
+          {%- endfor -%}
+
+          {{ ns.rows | join(''\n'') }}'
+        grid_options:
+          columns: 12
+          rows: auto
+    - type: popup
+      hash: '#estore-stairs'
+      name: Estore das Escadas
+      cards:
+      - type: cover
+        entity: cover.stairs
+        name: Escadas
+        icon: mdi:stairs
+        layout: horizontal
+        show_buttons_control: true
+        show_position_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: tile
+        entity: sensor.device_battery_cover_stairs
+        name: Bateria
+        grid_options:
+          columns: 12
+          rows: auto
+    - type: popup
+      hash: '#estore-living-room'
+      name: Estore da Sala
+      cards:
+      - type: cover
+        entity: cover.living_room
+        name: Sala
+        icon: mdi:sofa
+        layout: horizontal
+        show_buttons_control: true
+        show_position_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: button
+          name: Parcial
+          icon: mdi:window-shutter
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_living_room_minimal_open_cover
+        - type: button
+          name: A meio
+          icon: mdi:window-shutter-open
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_living_room_middle_open_cover
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: tile
+        entity: select.cover_living_room_last_action
+        name: Última ação
+        features:
+        - type: select-options
+          style: dropdown
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: markdown
+        text_only: true
+        content: '{%- set ns = namespace(rows=[]) -%}
+
+          {% for s in (states.input_boolean | list + states.number | list + states.input_number | list) | sort(attribute=''name'') -%}
+
+          {% if s.entity_id is match(''^(input_boolean[.]cover_control_.*_|(input_number|number)[.].*_position_)living_room$'') -%}
+
+          {% set ns.rows = ns.rows + [''- '' ~ s.name ~ '' · '' ~ s.state ~ (s.attributes.unit_of_measurement | default(''''))] -%}
+
+          {%- endif -%}
+
+          {%- endfor -%}
+
+          {{ ns.rows | join(''\n'') }}'
+        grid_options:
+          columns: 12
+          rows: auto
+    - type: popup
+      hash: '#estore-office'
+      name: Estore do Escritório
+      cards:
+      - type: cover
+        entity: cover.office
+        name: Escritório
+        icon: mdi:desk
+        layout: horizontal
+        show_buttons_control: true
+        show_position_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: button
+          name: Parcial
+          icon: mdi:window-shutter
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_office_minimal_open_cover
+        - type: button
+          name: A meio
+          icon: mdi:window-shutter-open
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_office_middle_open_cover
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: tile
+        entity: select.cover_office_last_action
+        name: Última ação
+        features:
+        - type: select-options
+          style: dropdown
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: markdown
+        text_only: true
+        content: '{%- set ns = namespace(rows=[]) -%}
+
+          {% for s in (states.input_boolean | list + states.number | list + states.input_number | list) | sort(attribute=''name'') -%}
+
+          {% if s.entity_id is match(''^(input_boolean[.]cover_control_.*_|(input_number|number)[.].*_position_)office$'') -%}
+
+          {% set ns.rows = ns.rows + [''- '' ~ s.name ~ '' · '' ~ s.state ~ (s.attributes.unit_of_measurement | default(''''))] -%}
+
+          {%- endif -%}
+
+          {%- endfor -%}
+
+          {{ ns.rows | join(''\n'') }}'
+        grid_options:
+          columns: 12
+          rows: auto
+    - type: popup
+      hash: '#estore-kitchen'
+      name: Estore da Cozinha
+      cards:
+      - type: cover
+        entity: cover.kitchen
+        name: Cozinha
+        icon: mdi:stove
+        layout: horizontal
+        show_buttons_control: true
+        show_position_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: button
+          name: Parcial
+          icon: mdi:window-shutter
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_kitchen_minimal_open_cover
+        - type: button
+          name: A meio
+          icon: mdi:window-shutter-open
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_kitchen_middle_open_cover
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: tile
+        entity: select.cover_kitchen_last_action
+        name: Última ação
+        features:
+        - type: select-options
+          style: dropdown
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: markdown
+        text_only: true
+        content: '{%- set ns = namespace(rows=[]) -%}
+
+          {% for s in (states.input_boolean | list + states.number | list + states.input_number | list) | sort(attribute=''name'') -%}
+
+          {% if s.entity_id is match(''^(input_boolean[.]cover_control_.*_|(input_number|number)[.].*_position_)kitchen$'') -%}
+
+          {% set ns.rows = ns.rows + [''- '' ~ s.name ~ '' · '' ~ s.state ~ (s.attributes.unit_of_measurement | default(''''))] -%}
+
+          {%- endif -%}
+
+          {%- endfor -%}
+
+          {{ ns.rows | join(''\n'') }}'
+        grid_options:
+          columns: 12
+          rows: auto
+    - type: popup
+      hash: '#estore-laundry'
+      name: Estore da Lavandaria
+      cards:
+      - type: cover
+        entity: cover.laundry
+        name: Lavandaria
+        icon: mdi:washing-machine
+        layout: horizontal
+        show_buttons_control: true
+        show_position_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: button
+          name: Parcial
+          icon: mdi:window-shutter
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_laundry_minimal_open_cover
+        - type: button
+          name: A meio
+          icon: mdi:window-shutter-open
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_laundry_middle_open_cover
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: tile
+        entity: select.cover_laundry_last_action
+        name: Última ação
+        features:
+        - type: select-options
+          style: dropdown
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: markdown
+        text_only: true
+        content: '{%- set ns = namespace(rows=[]) -%}
+
+          {% for s in (states.input_boolean | list + states.number | list + states.input_number | list) | sort(attribute=''name'') -%}
+
+          {% if s.entity_id is match(''^(input_boolean[.]cover_control_.*_|(input_number|number)[.].*_position_)laundry$'') -%}
+
+          {% set ns.rows = ns.rows + [''- '' ~ s.name ~ '' · '' ~ s.state ~ (s.attributes.unit_of_measurement | default(''''))] -%}
+
+          {%- endif -%}
+
+          {%- endfor -%}
+
+          {{ ns.rows | join(''\n'') }}'
+        grid_options:
+          columns: 12
+          rows: auto
+    - type: popup
+      hash: '#estore-bedroom-rc'
+      name: Estore do Quarto de Arrumos
+      cards:
+      - type: cover
+        entity: cover.bedroom_rc
+        name: Quarto de Arrumos
+        icon: mdi:wardrobe
+        layout: horizontal
+        show_buttons_control: true
+        show_position_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: button
+          name: Parcial
+          icon: mdi:window-shutter
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_bedroom_rc_minimal_open_cover
+        - type: button
+          name: A meio
+          icon: mdi:window-shutter-open
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_bedroom_rc_middle_open_cover
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: tile
+        entity: select.cover_bedroom_rc_last_action
+        name: Última ação
+        features:
+        - type: select-options
+          style: dropdown
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: markdown
+        text_only: true
+        content: '{%- set ns = namespace(rows=[]) -%}
+
+          {% for s in (states.input_boolean | list + states.number | list + states.input_number | list) | sort(attribute=''name'') -%}
+
+          {% if s.entity_id is match(''^(input_boolean[.]cover_control_.*_|(input_number|number)[.].*_position_)bedroom_rc$'') -%}
+
+          {% set ns.rows = ns.rows + [''- '' ~ s.name ~ '' · '' ~ s.state ~ (s.attributes.unit_of_measurement | default(''''))] -%}
+
+          {%- endif -%}
+
+          {%- endfor -%}
+
+          {{ ns.rows | join(''\n'') }}'
+        grid_options:
+          columns: 12
+          rows: auto
+    - type: popup
+      hash: '#estore-bathroom'
+      name: Estore da Casa de Banho
+      cards:
+      - type: cover
+        entity: cover.bathroom
+        name: Casa de Banho
+        icon: mdi:toilet
+        layout: horizontal
+        show_buttons_control: true
+        show_position_control: true
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: button
+          name: Parcial
+          icon: mdi:window-shutter
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_bathroom_minimal_open_cover
+        - type: button
+          name: A meio
+          icon: mdi:window-shutter-open
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: esphome.bhonofre_cover_bathroom_middle_open_cover
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: tile
+        entity: select.cover_bathroom_last_action
+        name: Última ação
+        features:
+        - type: select-options
+          style: dropdown
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: markdown
+        text_only: true
+        content: '{%- set ns = namespace(rows=[]) -%}
+
+          {% for s in (states.input_boolean | list + states.number | list + states.input_number | list) | sort(attribute=''name'') -%}
+
+          {% if s.entity_id is match(''^(input_boolean[.]cover_control_.*_|(input_number|number)[.].*_position_)bathroom$'') -%}
+
+          {% set ns.rows = ns.rows + [''- '' ~ s.name ~ '' · '' ~ s.state ~ (s.attributes.unit_of_measurement | default(''''))] -%}
+
+          {%- endif -%}
+
+          {%- endfor -%}
+
+          {{ ns.rows | join(''\n'') }}'
+        grid_options:
+          columns: 12
+          rows: auto
+- path: panel-roborock
+  title: Aspirador
+  icon: mdi:robot-vacuum
+  max_columns: 1
+  sections:
+  - cards:
+    - type: heading
+      heading: Aspirador
+      heading_style: title
+      icon: mdi:robot-vacuum
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: vacuum
+      entity: vacuum.roborock
+      name: Roborock
+      commands:
+      - start_pause
+      - stop
+      - locate
+      - return_home
+      grid_options:
+        columns: 12
+      text_scale: 100
+      icon_animation: true
+    - type: heading
+      heading: Selecionar divisões
+      icon: mdi:floor-plan
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: tile
+      entity: input_boolean.vacuum_hall
+      name: Sótão
+      icon: mdi:home-roof
+      tap_action:
+        action: toggle
+      hold_action:
+        action: more-info
+      hide_state: true
+      color_rules:
+      - conditions:
+        - condition: state
+          entity: input_boolean.vacuum_hall
+          state: 'on'
+        color: primary
+        background_color: '#159D8928'
+      icon_scale: 140
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: input_boolean.vacuum_masterbedroom
+        name: Suite
+        icon: mdi:bed-double
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: input_boolean.vacuum_masterbedroom
+            state: 'on'
+          color: primary
+          background_color: '#159D8928'
+      - type: tile
+        entity: input_boolean.vacuum_masterbedroomcloset
+        name: Closet
+        icon: mdi:wardrobe
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: input_boolean.vacuum_masterbedroomcloset
+            state: 'on'
+          color: primary
+          background_color: '#159D8928'
+      - type: tile
+        entity: input_boolean.vacuum_bedroomricardo
+        name: Ricardo
+        icon: mdi:human-child
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: input_boolean.vacuum_bedroomricardo
+            state: 'on'
+          color: primary
+          background_color: '#159D8928'
+      - type: tile
+        entity: input_boolean.vacuum_bedroomhenrique
+        name: Henrique
+        icon: mdi:baby
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: input_boolean.vacuum_bedroomhenrique
+            state: 'on'
+          color: primary
+          background_color: '#159D8928'
+      - type: tile
+        entity: input_boolean.vacuum_mainbathroom
+        name: WC principal
+        icon: mdi:shower
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: input_boolean.vacuum_mainbathroom
+            state: 'on'
+          color: primary
+          background_color: '#159D8928'
+      - type: tile
+        entity: input_boolean.vacuum_masterbedroombath
+        name: WC da suite
+        icon: mdi:shower-head
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: input_boolean.vacuum_masterbedroombath
+            state: 'on'
+          color: primary
+          background_color: '#159D8928'
+      grid_options:
+        columns: 12
+      icon_scale: 140
+    - type: button
+      name: Aspirar divisões selecionadas
+      icon: mdi:robot-vacuum
+      show_name: true
+      tap_action:
+        action: perform-action
+        perform_action: script.roborock_vacuum_selected_rooms
+      color: primary
+      grid_options:
+        columns: 12
+        rows: auto
+      icon_scale: 160
+- path: panel-exterior
+  title: Exterior
+  icon: mdi:grass
+  max_columns: 1
+  sections:
+  - cards:
+    - type: heading
+      heading: Exterior
+      heading_style: title
+      icon: mdi:grass
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: light.kitchen_door
+        name: Porta da Cozinha
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: light.front_door
+        name: Varanda
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: light.exterior_flood_led_back
+        name: Projetor Traseiras
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: light.exterior_flood_led
+        name: Projetor Poente
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: light.exterior_wall_back
+        name: Parede Traseiras
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: light.exterior_wall_side
+        name: Parede Poente
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: light.exterior_wall_front
+        name: Parede Frente
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: light.exterior_wall_east
+        name: Parede Nascente
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: light.gate_lights
+        name: Portão
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: light.storage
+        name: Arrumos
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: Portão
+      icon: mdi:gate
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: tile
+      entity: cover.gate
+      name: Portão
+      icon: mdi:gate
+      tap_action:
+        action: more-info
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: button
+        name: Abrir Portão
+        icon: mdi:gate-open
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: cover.open_cover
+          target:
+            entity_id: cover.gate
+          confirmation: true
+        hold_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.gate_open
+      - type: button
+        name: Fechar Portão
+        icon: mdi:gate
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: cover.close_cover
+          target:
+            entity_id: cover.gate
+      - type: button
+        entity: button.gate_open_single
+        name: Passagem Pedonal
+        icon: mdi:walk
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.gate_open_single
+      - type: button
+        name: Cancela
+        icon: mdi:fence
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: lock.unlock
+          target:
+            entity_id: lock.gate_door
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: Controlos
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: input_boolean.walking_routine
+        name: Caminhada
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+      - type: tile
+        entity: input_boolean.gate_automatic_open
+        name: Abertura automática
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+      grid_options:
+        columns: 12
+        rows: auto
+- path: panel-water-heater
+  title: Água quente
+  icon: mdi:water-boiler
+  max_columns: 1
+  sections:
+  - cards:
+    - type: heading
+      heading: Água quente
+      heading_style: title
+      icon: mdi:water-boiler
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: glance
+      columns: 3
+      entities:
+      - entity: sensor.temperature_water_heater_top
+        name: Saída
+      - entity: sensor.temperature_water_heater_bottom
+        name: Entrada
+      - entity: sensor.temperature_solar_panel
+        name: Painel
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: thermostat
+      entity: climate.water_heater
+      name: Termoacumulador
+      features:
+      - type: climate-hvac-modes
+        hvac_modes:
+        - heat
+        - 'off'
+        style: icons
+      grid_options:
+        columns: 12
+        rows: 2
+      layout: compact
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: switch.water_heater
+        name: Tomada
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+      - type: tile
+        entity: sensor.device_power_water_heater
+        name: Consumo
+        color_rules:
+        - conditions:
+          - condition: numeric_state
+            entity: sensor.device_power_water_heater
+            above: 100
+          color: orange
+          icon: mdi:thermometer-plus
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: mini-graph
+      entities:
+      - entity: sensor.temperature_water_heater_bottom
+        name: Entrada
+        color: '#418FDA'
+      - entity: sensor.temperature_water_heater_top
+        name: Saída
+        color: '#E46D50'
+      - entity: sensor.temperature_solar_panel
+        name: Painel Solar
+        color: '#E8A322'
+      hours_to_show: 96
+      points_per_hour: 12
+      height: 120
+      aggregate_func: avg
+      line_width: 2
+      show:
+        legend: true
+        state: false
+        fill: false
+        labels: true
+        time_labels: true
+      grid_options:
+        columns: 12
+        rows: auto
+- path: panel-ac
+  title: Climatização
+  icon: mdi:radiator
+  max_columns: 1
+  sections:
+  - cards:
+    - type: heading
+      heading: Climatização
+      heading_style: title
+      icon: mdi:radiator
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      cards:
+      - type: tile
+        entity: climate.hall
+        name: Sótão
+        icon: mdi:air-conditioner
+        tap_action:
+          action: more-info
+        hold_action:
+          action: more-info
+        features:
+        - type: climate-hvac-modes
+          style: icons
+          hvac_modes:
+          - 'off'
+          - heat
+          - cool
+          - dry
+          - fan_only
+        - type: target-temperature
+        state_content: entities
+        state_entities:
+        - entity: climate.hall
+        - entity: sensor.temperature_hall
+      - type: tile
+        entity: climate.master_bedroom
+        name: Suite
+        icon: mdi:air-conditioner
+        tap_action:
+          action: more-info
+        hold_action:
+          action: more-info
+        features:
+        - type: climate-hvac-modes
+          style: icons
+          hvac_modes:
+          - 'off'
+          - heat
+          - cool
+          - dry
+          - fan_only
+        - type: target-temperature
+        state_content: entities
+        state_entities:
+        - entity: climate.master_bedroom
+        - entity: sensor.temperature_master_bedroom
+      - type: tile
+        entity: climate.bedroom_ricardo
+        name: Quarto do Ricardo
+        icon: mdi:air-conditioner
+        tap_action:
+          action: more-info
+        hold_action:
+          action: more-info
+        features:
+        - type: climate-hvac-modes
+          style: icons
+          hvac_modes:
+          - 'off'
+          - heat
+          - cool
+          - dry
+          - fan_only
+        - type: target-temperature
+        state_content: entities
+        state_entities:
+        - entity: climate.bedroom_ricardo
+        - entity: sensor.temperature_bedroom_ricardo
+      - type: tile
+        entity: climate.bedroom_henrique
+        name: Quarto do Henrique
+        icon: mdi:air-conditioner
+        tap_action:
+          action: more-info
+        hold_action:
+          action: more-info
+        features:
+        - type: climate-hvac-modes
+          style: icons
+          hvac_modes:
+          - 'off'
+          - heat
+          - cool
+          - dry
+          - fan_only
+        - type: target-temperature
+        state_content: entities
+        state_entities:
+        - entity: climate.bedroom_henrique
+        - entity: sensor.temperature_bedroom_henrique
+      - type: tile
+        entity: climate.living_room
+        name: Sala
+        icon: mdi:air-conditioner
+        tap_action:
+          action: more-info
+        hold_action:
+          action: more-info
+        features:
+        - type: climate-hvac-modes
+          style: icons
+          hvac_modes:
+          - 'off'
+          - heat
+          - cool
+          - dry
+          - fan_only
+        - type: target-temperature
+        state_content: entities
+        state_entities:
+        - entity: climate.living_room
+        - entity: sensor.temperature_living_room
+      - type: tile
+        entity: climate.office
+        name: Escritório
+        icon: mdi:air-conditioner
+        tap_action:
+          action: more-info
+        hold_action:
+          action: more-info
+        features:
+        - type: climate-hvac-modes
+          style: icons
+          hvac_modes:
+          - 'off'
+          - heat
+          - cool
+          - dry
+          - fan_only
+        - type: target-temperature
+        state_content: entities
+        state_entities:
+        - entity: climate.office
+        - entity: sensor.temperature_office
+      grid_options:
+        columns: 12
+        rows: auto
+- path: panel-wc
+  title: Casas de banho
+  icon: mdi:shower-head
+  max_columns: 1
+  sections:
+  - cards:
+    - type: heading
+      heading: Casas de banho
+      heading_style: title
+      icon: mdi:shower-head
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: Casa de Banho Principal
+      icon: mdi:shower-head
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: light.main_bathroom_ceiling
+        name: Luz do Teto
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: light.main_bathroom_led
+        name: Retro-Iluminação
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: fan.main_bathroom
+        name: Ventoinha
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: switch.auto_fan_main_bathroom
+        name: Controlo
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: glance
+      columns: 3
+      entities:
+      - entity: sensor.humidity_main_bathroom
+        name: Humidade
+      - entity: sensor.temperature_main_bathroom
+        name: Temperatura
+      - entity: sensor.mold_main_bathroom
+        name: Bolor
+        icon: mdi:cloud-percent
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: thermostat
+      entity: climate.portable_heater
+      name: Aquecedor portátil
+      layout: compact
+      visibility:
+      - condition: state
+        entity: input_select.portable_heater_location
+        state: Casa de Banho Principal
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: tile
+      entity: humidifier.portable_dehumidifier
+      name: Desumidificador
+      state_content:
+      - state
+      - current_humidity
+      - humidity
+      tap_action:
+        action: navigate
+        navigation_path: '#humidade-wc'
+      hold_action:
+        action: more-info
+      visibility:
+      - condition: state
+        entity: input_select.dehumidifier_location
+        state: Casa de Banho Principal
+      grid_options:
+        columns: 12
+        rows: auto
+      features_position: inline
+      features:
+      - type: toggle
+    - type: heading
+      heading: Casa de Banho da Suite
+      icon: mdi:shower-head
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: light.master_bedroom_bathroom_ceiling
+        name: Luz do Teto
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: light.master_bedroom_bathroom_led
+        name: Retro-Iluminação
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: fan.bathroom_master_bedroom
+        name: Ventoinha
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: switch.auto_fan_master_bedroom_bathroom
+        name: Controlo
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: glance
+      columns: 3
+      entities:
+      - entity: sensor.temperature_master_bedroom_bathroom
+        name: Temperatura
+      - entity: sensor.humidity_master_bedroom_bathroom
+        name: Humidade
+      - entity: sensor.mold_master_bedroom_bathroom
+        name: Bolor
+        icon: mdi:cloud-percent
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: thermostat
+      entity: climate.portable_heater
+      name: Aquecedor portátil
+      layout: compact
+      features:
+      - type: climate-hvac-modes
+        style: icons
+      visibility:
+      - condition: state
+        entity: input_select.portable_heater_location
+        state: Casa de Banho da Suite
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: tile
+      entity: humidifier.portable_dehumidifier
+      name: Desumidificador
+      state_content:
+      - state
+      - current_humidity
+      - humidity
+      tap_action:
+        action: navigate
+        navigation_path: '#humidade-wc'
+      hold_action:
+        action: more-info
+      visibility:
+      - condition: state
+        entity: input_select.dehumidifier_location
+        state: Casa de Banho da Suite
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: Casa de Banho de Serviço
+      icon: mdi:shower-head
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: light.bathroom_rc_ceiling
+        name: Luz do Teto
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: light.bathroom_rc_led
+        name: Retro-Iluminação
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: fan.bathroom_rc
+        name: Ventoinha
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      - type: tile
+        entity: switch.auto_fan_bathroom_rc
+        name: Controlo
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        hide_state: true
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: glance
+      columns: 3
+      entities:
+      - entity: sensor.temperature_bathroom_rc
+        name: Temperatura
+      - entity: sensor.humidity_bathroom_rc
+        name: Humidade
+      - entity: sensor.mold_bathroom_rc
+        name: Bolor
+        icon: mdi:cloud-percent
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: popup
+      hash: '#humidade-wc'
+      name: Desumidificador
+      cards:
+      - type: tile
+        entity: humidifier.portable_dehumidifier
+        name: Desumidificador
+        features:
+        - type: toggle
+        state_content:
+        - state
+        - current_humidity
+        - humidity
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: heading
+        heading: Humidade pretendida
+        heading_style: subtitle
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: grid
+        columns: 5
+        square: false
+        cards:
+        - type: button
+          name: 45 %
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: humidifier.set_humidity
+            target:
+              entity_id: humidifier.portable_dehumidifier
+            data:
+              humidity: 45
+          show_icon: false
+        - type: button
+          name: 50 %
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: humidifier.set_humidity
+            target:
+              entity_id: humidifier.portable_dehumidifier
+            data:
+              humidity: 50
+          show_icon: false
+        - type: button
+          name: 55 %
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: humidifier.set_humidity
+            target:
+              entity_id: humidifier.portable_dehumidifier
+            data:
+              humidity: 55
+          show_icon: false
+        - type: button
+          name: 60 %
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: humidifier.set_humidity
+            target:
+              entity_id: humidifier.portable_dehumidifier
+            data:
+              humidity: 60
+          show_icon: false
+        - type: button
+          name: 65 %
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: humidifier.set_humidity
+            target:
+              entity_id: humidifier.portable_dehumidifier
+            data:
+              humidity: 65
+          show_icon: false
+        grid_options:
+          columns: 12
+          rows: auto
+- path: panel-cctv
+  title: Câmaras
+  icon: mdi:cctv
+  max_columns: 1
+  sections:
+  - cards:
+    - type: heading
+      heading: Câmaras
+      heading_style: title
+      icon: mdi:cctv
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: tabs
+      cards:
+      - type: vertical-stack
+        tab_name: Frente
+        cards:
+        - type: picture-entity
+          entity: camera.front
+          name: Frente
+          fit_mode: contain
+          aspect_ratio: '16:9'
+          show_fullscreen: true
+          show_state: false
+          show_name: false
+        - type: glance
+          columns: 5
+          entities:
+          - entity: binary_sensor.front_camera_person
+            name: Pessoa
+            icon: mdi:walk
+            tap_action:
+              action: more-info
+          - entity: binary_sensor.front_camera_car
+            name: Carro
+            icon: mdi:car
+            tap_action:
+              action: more-info
+          - entity: binary_sensor.front_camera_motion
+            name: Movimento
+            icon: mdi:motion-sensor
+            tap_action:
+              action: more-info
+          - entity: switch.front_camera_review_alerts
+            name: Alertas
+            icon: mdi:bell
+            tap_action:
+              action: toggle
+          - entity: switch.front_camera_review_detections
+            name: Deteções
+            icon: mdi:eye
+            tap_action:
+              action: toggle
+          show_state: false
+          color_when_off: false
+      - type: vertical-stack
+        tab_name: Entrada
+        cards:
+        - type: picture-entity
+          entity: camera.driveway
+          name: Entrada
+          fit_mode: contain
+          aspect_ratio: '16:9'
+          show_fullscreen: true
+          show_state: false
+          show_name: false
+        - type: glance
+          columns: 5
+          entities:
+          - entity: binary_sensor.driveway_camera_person
+            name: Pessoa
+            icon: mdi:walk
+            tap_action:
+              action: more-info
+          - entity: binary_sensor.driveway_camera_car
+            name: Carro
+            icon: mdi:car
+            tap_action:
+              action: more-info
+          - entity: binary_sensor.driveway_camera_motion
+            name: Movimento
+            icon: mdi:motion-sensor
+            tap_action:
+              action: more-info
+          - entity: switch.driveway_camera_review_alerts
+            name: Alertas
+            icon: mdi:bell
+            tap_action:
+              action: toggle
+          - entity: switch.driveway_camera_review_detections
+            name: Deteções
+            icon: mdi:eye
+            tap_action:
+              action: toggle
+          show_state: false
+          color_when_off: false
+      - type: vertical-stack
+        tab_name: Traseiras
+        cards:
+        - type: picture-entity
+          entity: camera.backyard
+          name: Traseiras
+          fit_mode: contain
+          aspect_ratio: '16:9'
+          show_fullscreen: true
+          show_state: false
+          show_name: false
+        - type: glance
+          columns: 5
+          entities:
+          - entity: binary_sensor.backyard_camera_person
+            name: Pessoa
+            icon: mdi:walk
+            tap_action:
+              action: more-info
+          - entity: binary_sensor.backyard_camera_car
+            name: Carro
+            icon: mdi:car
+            tap_action:
+              action: more-info
+          - entity: binary_sensor.backyard_camera_motion
+            name: Movimento
+            icon: mdi:motion-sensor
+            tap_action:
+              action: more-info
+          - entity: switch.backyard_camera_review_alerts
+            name: Alertas
+            icon: mdi:bell
+            tap_action:
+              action: toggle
+          - entity: switch.backyard_camera_review_detections
+            name: Deteções
+            icon: mdi:eye
+            tap_action:
+              action: toggle
+          show_state: false
+          color_when_off: false
+      - type: vertical-stack
+        tab_name: Henrique
+        cards:
+        - type: picture-entity
+          entity: camera.baby_monitor_henrique
+          name: Baby Monitor Henrique
+          fit_mode: contain
+          aspect_ratio: '16:9'
+          show_fullscreen: true
+          show_state: false
+          show_name: false
+        - type: glance
+          columns: 6
+          entities:
+          - entity: binary_sensor.baby_monitor_henrique_crying_sound
+            name: Choro
+            icon: mdi:baby
+            tap_action:
+              action: more-info
+          - entity: binary_sensor.baby_monitor_henrique_person
+            name: Pessoa
+            icon: mdi:walk
+            tap_action:
+              action: more-info
+          - entity: binary_sensor.baby_monitor_henrique_cat
+            name: Gato
+            icon: mdi:cat
+            tap_action:
+              action: more-info
+          - entity: switch.baby_monitor_henrique_review_alerts
+            name: Alertas
+            icon: mdi:bell
+            tap_action:
+              action: toggle
+          - entity: switch.baby_monitor_henrique_review_detections
+            name: Deteções
+            icon: mdi:eye
+            tap_action:
+              action: toggle
+          - entity: binary_sensor.baby_monitor_henrique_motion
+            name: Movimento
+            icon: mdi:motion-sensor
+            tap_action:
+              action: more-info
+          show_state: false
+          color_when_off: false
+      - type: vertical-stack
+        tab_name: Ricardo
+        cards:
+        - type: picture-entity
+          entity: camera.baby_monitor_ricardo
+          name: Baby Monitor Ricardo
+          fit_mode: contain
+          aspect_ratio: '16:9'
+          show_fullscreen: true
+          show_state: false
+          show_name: false
+        - type: glance
+          columns: 6
+          entities:
+          - entity: binary_sensor.baby_monitor_ricardo_crying_sound
+            name: Choro
+            icon: mdi:baby
+            tap_action:
+              action: more-info
+          - entity: binary_sensor.baby_monitor_ricardo_person
+            name: Pessoa
+            icon: mdi:walk
+            tap_action:
+              action: more-info
+          - entity: binary_sensor.baby_monitor_ricardo_cat
+            name: Gato
+            icon: mdi:cat
+            tap_action:
+              action: more-info
+          - entity: switch.baby_monitor_ricardo_review_alerts
+            name: Alertas
+            icon: mdi:bell
+            tap_action:
+              action: toggle
+          - entity: switch.baby_monitor_ricardo_review_detections
+            name: Deteções
+            icon: mdi:eye
+            tap_action:
+              action: toggle
+          - entity: binary_sensor.baby_monitor_ricardo_motion
+            name: Movimento
+            icon: mdi:motion-sensor
+            tap_action:
+              action: more-info
+          show_state: false
+          color_when_off: false
+      grid_options:
+        columns: 12
+        rows: auto
+- path: panel-media
+  title: Música
+  icon: mdi:multimedia
+  max_columns: 1
+  sections:
+  - cards:
+    - type: heading
+      heading: Música
+      heading_style: title
+      icon: mdi:multimedia
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: Reproduzir no sótão
+      icon: mdi:playlist-music
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 4
+      square: false
+      cards:
+      - type: button
+        name: João
+        icon: mdi:human-male
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: music_assistant.play_media
+          target:
+            entity_id: media_player.ghm_hall
+          data:
+            media_id: Joao
+      - type: button
+        name: Bianca
+        icon: mdi:human-female
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: music_assistant.play_media
+          target:
+            entity_id: media_player.ghm_hall
+          data:
+            media_id: Bianca
+      - type: button
+        name: Ricardo
+        icon: mdi:human-child
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: music_assistant.play_media
+          target:
+            entity_id: media_player.ghm_hall
+          data:
+            media_id: Ricardo
+      - type: button
+        name: Henrique
+        icon: mdi:baby
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: music_assistant.play_media
+          target:
+            entity_id: media_player.ghm_hall
+          data:
+            media_id: Henrique
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: Sótão
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: mini-media-player
+      entity: media_player.ghm_hall
+      show_volume: true
+      show_power: true
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: Sala
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: mini-media-player
+      entity: media_player.ghm_living_room
+      show_volume: true
+      show_power: true
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: Cozinha
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: mini-media-player
+      entity: media_player.ghm_kitchen
+      show_volume: true
+      show_power: true
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: Escritório
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: mini-media-player
+      entity: media_player.home_assistant_voice_office_ma
+      show_volume: true
+      show_power: true
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: Suite
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: mini-media-player
+      entity: media_player.ghm_master_bedroom
+      show_volume: true
+      show_power: true
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: WC principal
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: mini-media-player
+      entity: media_player.ghm_main_bathroom
+      show_volume: true
+      show_power: true
+      grid_options:
+        columns: 12
+        rows: auto
+- path: panel-tasks
+  title: Tarefas
+  icon: mdi:calendar-outline
+  max_columns: 1
+  sections:
+  - cards:
+    - type: heading
+      heading: Tarefas
+      heading_style: title
+      icon: mdi:calendar-outline
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: tile
+      vertical: true
+      entity: binary_sensor.wash_machine_wet_clothes
+      name: Máquina de lavar roupa
+      icon: mdi:washing-machine
+      tap_action:
+        action: navigate
+        navigation_path: '#tarefa-2'
+      hold_action:
+        action: more-info
+      color_rules:
+      - conditions:
+        - condition: state
+          entity: binary_sensor.wash_machine_wet_clothes
+          state: 'on'
+        color: amber
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: popup
+      hash: '#tarefa-2'
+      name: Máquina de lavar roupa
+      cards:
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: tile
+          entity: sensor.washing_machine_state
+          name: Estado
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: sensor.task_washing_clothes_last_done
+          name: Roupa Lavada
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: binary_sensor.wash_machine_wet_clothes
+          name: Roupa Para Retirar
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: sensor.task_remove_washing_clothes_last_done
+          name: Roupa Retirada
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: binary_sensor.washing_machine_door
+          name: Porta
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: sensor.device_power_washing_machine
+          name: Potência Consumida
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: automation.task_washing_machine
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: sensor.device_energy_washing_machine
+          name: Energia Total
+          tap_action:
+            action: more-info
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: button
+        entity: binary_sensor.wash_machine_wet_clothes
+        name: Retirar Roupa Lavada
+        icon: mdi:hanger
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: automation.trigger
+          target:
+            entity_id: automation.task_washing_machine
+        grid_options:
+          columns: 12
+          rows: auto
+    - type: tile
+      entity: binary_sensor.dryer_machine_need_emtpy
+      name: Máquina de secar roupa
+      vertical: true
+      icon: mdi:tumble-dryer
+      tap_action:
+        action: navigate
+        navigation_path: '#tarefa-3'
+      hold_action:
+        action: more-info
+      color_rules:
+      - conditions:
+        - condition: state
+          entity: binary_sensor.dryer_machine_need_emtpy
+          state: 'on'
+        color: amber
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: popup
+      hash: '#tarefa-3'
+      name: Máquina de secar roupa
+      cards:
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: tile
+          entity: sensor.dryer_machine_state
+          name: Estado
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: sensor.task_dryer_last_done
+          name: Secagem da Roupa
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: binary_sensor.dryer_machine_need_emtpy
+          name: Roupa Para Retirar
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: sensor.task_dryer_empty_last_done
+          name: Roupa Retirada
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: binary_sensor.dryer_machine_door
+          name: Porta
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: sensor.device_power_dryer_machine
+          name: Potência Consumida
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: automation.task_dryer_machine
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: sensor.device_energy_dryer_machine
+          name: Energia Total
+          tap_action:
+            action: more-info
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: button
+        entity: binary_sensor.dryer_machine_need_emtpy
+        name: Retirar Roupa Seca
+        icon: mdi:tshirt-crew
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: automation.trigger
+          target:
+            entity_id: automation.task_dryer_machine
+        grid_options:
+          columns: 12
+          rows: auto
+    - type: tile
+      entity: binary_sensor.dish_wash_machine_clean
+      name: Máquina de lavar loiça
+      icon: mdi:dishwasher
+      vertical: true
+      tap_action:
+        action: navigate
+        navigation_path: '#tarefa-4'
+      hold_action:
+        action: more-info
+      color_rules:
+      - conditions:
+        - condition: state
+          entity: binary_sensor.dish_wash_machine_clean
+          state: 'on'
+        color: amber
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: popup
+      hash: '#tarefa-4'
+      name: Máquina de lavar loiça
+      cards:
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: tile
+          entity: sensor.dish_wash_machine_state
+          name: Estado
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: sensor.task_dish_wash_machine_clean_last_done
+          name: Loiça Lavada
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: binary_sensor.dish_wash_machine_clean
+          name: Loiça Para Retirar
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: sensor.task_dish_wash_machine_empty_last_done
+          name: Loiça Retirada
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: binary_sensor.dish_wash_machine_door
+          name: Porta
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: sensor.device_power_dish_wash_machine
+          name: Potência Consumida
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: automation.task_dish_wash_machine
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: sensor.device_energy_dish_wash_machine
+          name: Energia Total
+          tap_action:
+            action: more-info
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: tile
+        entity: input_boolean.reminder_dish_washing_machine
+        name: Lembrete
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: button
+        entity: binary_sensor.dish_wash_machine_clean
+        name: Retirar Loiça
+        icon: mdi:silverware
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: automation.trigger
+          target:
+            entity_id: automation.task_dish_wash_machine
+        grid_options:
+          columns: 12
+          rows: auto
+    - type: tile
+      entity: binary_sensor.cat_litter_box_need_change
+      name: Areia das gatas
+      vertical: true
+      icon: mdi:cat
+      tap_action:
+        action: navigate
+        navigation_path: '#tarefa-0'
+      hold_action:
+        action: more-info
+      color_rules:
+      - conditions:
+        - condition: state
+          entity: binary_sensor.cat_litter_box_need_change
+          state: 'on'
+        color: amber
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: popup
+      hash: '#tarefa-0'
+      name: Areia das gatas
+      cards:
+      - type: tile
+        entity: sensor.grocy_stock_cat_litter_sand
+        name: Stock de Areia
+        tap_action:
+          action: more-info
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: tile
+          entity: binary_sensor.cat_litter_box_need_clean
+          name: Necessita de Limpeza
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: sensor.cat_litter_box_last_clean
+          name: Última Limpeza
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: binary_sensor.cat_litter_box_need_change
+          name: Necessita de Substituição
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: sensor.cat_litter_box_last_change
+          name: Última Substituição
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: automation.task_cat_litter_clean
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: automation.task_cat_litter_change
+          tap_action:
+            action: more-info
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: button
+          entity: binary_sensor.cat_litter_box_need_clean
+          name: Limpar a Areia
+          icon: mdi:broom
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: automation.trigger
+            target:
+              entity_id: automation.task_cat_litter_clean
+          hold_action:
+            action: perform-action
+            perform_action: automation.trigger
+            target:
+              entity_id: automation.task_cat_litter_clean
+            data:
+              skip_condition: true
+        - type: button
+          entity: binary_sensor.cat_litter_box_need_change
+          name: Trocar a Areia
+          icon: mdi:swap-horizontal
+          show_name: true
+          show_state: false
+          tap_action:
+            action: perform-action
+            perform_action: automation.trigger
+            target:
+              entity_id: automation.task_cat_litter_change
+          hold_action:
+            action: perform-action
+            perform_action: automation.trigger
+            target:
+              entity_id: automation.task_cat_litter_change
+            data:
+              skip_condition: true
+        grid_options:
+          columns: 12
+          rows: auto
+    - type: tile
+      entity: binary_sensor.water_filter_needs_replacement
+      name: Filtro de água
+      vertical: true
+      icon: mdi:water-filter
+      tap_action:
+        action: navigate
+        navigation_path: '#tarefa-1'
+      hold_action:
+        action: more-info
+      color_rules:
+      - conditions:
+        - condition: state
+          entity: binary_sensor.water_filter_needs_replacement
+          state: 'on'
+        color: amber
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: popup
+      hash: '#tarefa-1'
+      name: Filtro de água
+      cards:
+      - type: tile
+        entity: sensor.grocy_stock_water_filters
+        name: Stock de Filtros
+        tap_action:
+          action: more-info
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: tile
+        entity: sensor.water_filter_remaing_days
+        name: Duração Restante
+        tap_action:
+          action: more-info
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+        - type: tile
+          entity: binary_sensor.water_filter_needs_replacement
+          name: Substituir Filtro
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: input_number.water_filter_replacement_days
+          name: Intervalo
+          features:
+          - type: numeric-input
+            style: buttons
+        - type: tile
+          entity: automation.task_water_filter_replacement
+          tap_action:
+            action: more-info
+        - type: tile
+          entity: sensor.water_filter_replacement_last_done
+          name: Última Substituição
+          tap_action:
+            action: more-info
+        grid_options:
+          columns: 12
+          rows: auto
+      - type: button
+        entity: binary_sensor.water_filter_needs_replacement
+        name: Trocar o Filtro
+        icon: mdi:filter
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: automation.trigger
+          target:
+            entity_id: automation.task_water_filter_replacement
+        hold_action:
+          action: perform-action
+          perform_action: automation.trigger
+          target:
+            entity_id: automation.task_water_filter_replacement
+          data:
+            skip_condition: true
+        grid_options:
+          columns: 12
+          rows: auto
+    - type: tile
+      entity: sensor.air_conditioner_filter_change_living_room
+      name: Filtro do ar condicionado
+      icon: mdi:air-conditioner
+      tap_action:
+        action: navigate
+        navigation_path: '#tarefa-5'
+      hold_action:
+        action: more-info
+      grid_options:
+        columns: 6
+        rows: auto
+    - type: popup
+      hash: '#tarefa-5'
+      name: Filtro do ar condicionado
+      cards:
+      - type: tile
+        entity: sensor.air_conditioner_filter_change_living_room
+        name: Sala
+        tap_action:
+          action: more-info
+        grid_options:
+          columns: 12
+          rows: auto
+- path: panel-routines
+  title: Rotinas
+  icon: mdi:calendar-sync
+  max_columns: 1
+  sections:
+  - cards:
+    - type: heading
+      heading: Rotinas
+      heading_style: title
+      icon: mdi:calendar-sync
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: Noite / Dormir
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: button
+        entity: script.routine_good_night
+        name: Dormir após espera
+        icon: mdi:sleep
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: script.turn_on
+          target:
+            entity_id: script.routine_good_night
+        hold_action:
+          action: perform-action
+          perform_action: script.turn_off
+          target:
+            entity_id: script.routine_good_night
+      - type: button
+        entity: script.routine_good_night_with_lights
+        name: Dormir com luz
+        icon: mdi:lightbulb-night
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: script.turn_on
+          target:
+            entity_id: script.routine_good_night_with_lights
+        hold_action:
+          action: perform-action
+          perform_action: script.turn_off
+          target:
+            entity_id: script.routine_good_night_with_lights
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: Sair de Casa
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 3
+      square: false
+      cards:
+      - type: button
+        entity: script.routine_car_exit
+        name: Sair de carro
+        icon: mdi:car
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: script.turn_on
+          target:
+            entity_id: script.routine_car_exit
+        hold_action:
+          action: perform-action
+          perform_action: script.turn_off
+          target:
+            entity_id: script.routine_car_exit
+      - type: button
+        entity: script.routine_leaving_and_coming_back
+        name: Sair e voltar
+        icon: mdi:arrow-u-down-left
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: script.turn_on
+          target:
+            entity_id: script.routine_leaving_and_coming_back
+        hold_action:
+          action: perform-action
+          perform_action: script.turn_off
+          target:
+            entity_id: script.routine_leaving_and_coming_back
+      - type: button
+        entity: script.routine_exit_house_all_off
+        name: Desligar tudo
+        icon: mdi:exit-run
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: script.turn_on
+          target:
+            entity_id: script.routine_exit_house_all_off
+        hold_action:
+          action: perform-action
+          perform_action: script.turn_off
+          target:
+            entity_id: script.routine_exit_house_all_off
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: button
+        entity: script.routine_exit_house_to_work_joao
+        name: Trabalho · João
+        icon: mdi:human-male
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: script.routine_exit_house_to_work_joao
+      - type: button
+        entity: script.routine_exit_house_to_work_bianca
+        name: Trabalho · Bianca
+        icon: mdi:human-female
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: script.routine_exit_house_to_work_bianca
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: Modos da Casa
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 3
+      square: false
+      cards:
+      - type: button
+        entity: script.routine_night_mode
+        name: Modo Noite
+        icon: mdi:weather-night
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: script.turn_on
+          target:
+            entity_id: script.routine_night_mode
+        hold_action:
+          action: perform-action
+          perform_action: script.turn_off
+          target:
+            entity_id: script.routine_night_mode
+      - type: button
+        entity: script.routine_dinner_time
+        name: Refeição
+        icon: mdi:silverware-fork-knife
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: script.turn_on
+          target:
+            entity_id: script.routine_dinner_time
+        hold_action:
+          action: perform-action
+          perform_action: script.turn_off
+          target:
+            entity_id: script.routine_dinner_time
+      - type: button
+        entity: script.cover_scene_rain_mode
+        name: Modo Chuva
+        icon: mdi:weather-pouring
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: script.turn_on
+          target:
+            entity_id: script.cover_scene_rain_mode
+        hold_action:
+          action: perform-action
+          perform_action: script.turn_off
+          target:
+            entity_id: script.cover_scene_rain_mode
+      grid_options:
+        columns: 12
+        rows: auto
+- path: panel-house
+  title: Casa
+  icon: mdi:home-variant
+  max_columns: 1
+  sections:
+  - cards:
+    - type: heading
+      heading: Casa
+      heading_style: title
+      icon: mdi:home-variant
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: tile
+      entity: input_select.house_mode
+      name: Modo da casa
+      features:
+      - type: select-options
+        style: dropdown
+      grid_options:
+        columns: 12
+        rows: 2
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: button
+        entity: input_select.house_mode
+        name: Anoitecer
+        icon: mdi:weather-sunset
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: input_select.select_option
+          target:
+            entity_id: input_select.house_mode
+          data:
+            option: Evening
+        layout: horizontal
+      - type: button
+        entity: input_select.house_mode
+        name: Dia
+        icon: mdi:weather-sunny
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: input_select.select_option
+          target:
+            entity_id: input_select.house_mode
+          data:
+            option: 'On'
+        layout: horizontal
+      visibility:
+      - condition: time
+        after: 05:00
+        before: '21:00'
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: button
+        entity: input_select.house_mode
+        name: Anoitecer
+        icon: mdi:weather-sunset
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: input_select.select_option
+          target:
+            entity_id: input_select.house_mode
+          data:
+            option: Evening
+        layout: horizontal
+      - type: button
+        entity: input_select.house_mode
+        name: Noite
+        icon: mdi:weather-night
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: input_select.select_option
+          target:
+            entity_id: input_select.house_mode
+          data:
+            option: Night
+        layout: horizontal
+      visibility:
+      - condition: time
+        after: '21:00'
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: button
+        entity: input_select.house_mode
+        name: Noite
+        icon: mdi:weather-night
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: input_select.select_option
+          target:
+            entity_id: input_select.house_mode
+          data:
+            option: Night
+        layout: horizontal
+      - type: button
+        entity: input_select.house_mode
+        name: Dormir
+        icon: mdi:sleep
+        show_name: true
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: input_select.select_option
+          target:
+            entity_id: input_select.house_mode
+          data:
+            option: Sleep
+        layout: horizontal
+      visibility:
+      - condition: time
+        before: 05:00
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: binary_sensor.house_guest
+        name: Convidados
+        tap_action:
+          action: perform-action
+          perform_action: input_boolean.toggle
+          target:
+            entity_id: input_boolean.house_guest
+        hold_action:
+          action: more-info
+      - type: tile
+        entity: input_boolean.notification_active_non_disturb
+        name: Não incomodar
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: input_boolean.walking_routine
+        name: Caminhada
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+      - type: tile
+        entity: input_boolean.door_bell_sound
+        name: Campainha
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: Tablets
+      icon: mdi:tablet
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: light.hall_dashboard_screen
+        name: Ecrã do sótão
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+      - type: tile
+        entity: switch.hall_dashboard_keep_screen_on
+        name: Manter ligado
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: light.living_room_dashboard_screen
+        name: Ecrã da sala
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+      - type: tile
+        entity: switch.living_room_dashboard_keep_screen_on
+        name: Manter ligado
+        tap_action:
+          action: toggle
+        hold_action:
+          action: more-info
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: heading
+      heading: Portas e janelas
+      icon: mdi:window-closed-variant
+      heading_style: subtitle
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: pill
+        entity: binary_sensor.kitchen_door
+        name: Cozinha
+        button_type: state
+        show_state: true
+        show_last_changed: true
+        tap_action:
+          action: more-info
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: binary_sensor.kitchen_door
+            state: 'on'
+          color: orange
+      - type: pill
+        entity: binary_sensor.front_door
+        name: Frente
+        button_type: state
+        show_state: true
+        show_last_changed: true
+        tap_action:
+          action: more-info
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: binary_sensor.front_door
+            state: 'on'
+          color: orange
+      - type: pill
+        entity: binary_sensor.kitchen_pantry_door
+        name: Despensa
+        button_type: state
+        show_state: true
+        show_last_changed: true
+        tap_action:
+          action: more-info
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: binary_sensor.kitchen_pantry_door
+            state: 'on'
+          color: orange
+      - type: pill
+        entity: binary_sensor.window_living_room
+        name: Sala
+        button_type: state
+        show_state: true
+        show_last_changed: true
+        tap_action:
+          action: more-info
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: binary_sensor.window_living_room
+            state: 'on'
+          color: orange
+      - type: pill
+        entity: binary_sensor.window_laundry
+        name: Lavandaria
+        button_type: state
+        show_state: true
+        show_last_changed: true
+        tap_action:
+          action: more-info
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: binary_sensor.window_laundry
+            state: 'on'
+          color: orange
+      - type: pill
+        entity: binary_sensor.window_office
+        name: Escritório
+        button_type: state
+        show_state: true
+        show_last_changed: true
+        tap_action:
+          action: more-info
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: binary_sensor.window_office
+            state: 'on'
+          color: orange
+      - type: pill
+        entity: binary_sensor.window_bedroom_rc
+        name: Quarto de Arrumos
+        button_type: state
+        show_state: true
+        show_last_changed: true
+        tap_action:
+          action: more-info
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: binary_sensor.window_bedroom_rc
+            state: 'on'
+          color: orange
+      - type: pill
+        entity: binary_sensor.window_bathroom_rc
+        name: WC de Serviço
+        button_type: state
+        show_state: true
+        show_last_changed: true
+        tap_action:
+          action: more-info
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: binary_sensor.window_bathroom_rc
+            state: 'on'
+          color: orange
+      - type: pill
+        entity: binary_sensor.window_master_bedroom
+        name: Suite
+        button_type: state
+        show_state: true
+        show_last_changed: true
+        tap_action:
+          action: more-info
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: binary_sensor.window_master_bedroom
+            state: 'on'
+          color: orange
+      - type: pill
+        entity: binary_sensor.window_bedroom_ricardo
+        name: Ricardo
+        button_type: state
+        show_state: true
+        show_last_changed: true
+        tap_action:
+          action: more-info
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: binary_sensor.window_bedroom_ricardo
+            state: 'on'
+          color: orange
+      - type: pill
+        entity: binary_sensor.window_bedroom_henrique
+        name: Henrique
+        button_type: state
+        show_state: true
+        show_last_changed: true
+        tap_action:
+          action: more-info
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: binary_sensor.window_bedroom_henrique
+            state: 'on'
+          color: orange
+      - type: pill
+        entity: binary_sensor.window_main_bathroom
+        name: Casa de Banho Principal
+        button_type: state
+        show_state: true
+        show_last_changed: true
+        tap_action:
+          action: more-info
+        color_rules:
+        - conditions:
+          - condition: state
+            entity: binary_sensor.window_main_bathroom
+            state: 'on'
+          color: orange
+      grid_options:
+        columns: 12
+        rows: auto
+schema: 1
+id: halldashboard
+path: halldashboard
