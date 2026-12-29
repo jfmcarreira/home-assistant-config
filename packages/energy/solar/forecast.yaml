@@ -9,7 +9,7 @@ template:
           {% set fs = states('sensor.forecast_solar_forecast_today_remaining') | float(none) %}
           {% set sc = states('sensor.solcast_pv_forecast_today_remaining') | float(none) %}
           {% if fs is not none and sc is not none %}
-            {{ (0.6 * fs + 0.4 * sc) | round(2) }}
+            {{ (0.4 * fs + 0.6 * sc) | round(2) }}
           {% elif fs is not none %}
             {{ fs | round(2) }}
           {% elif sc is not none %}
