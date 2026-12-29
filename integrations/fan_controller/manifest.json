@@ -1,0 +1,16 @@
+{
+  "domain": "fan_controller",
+  "name": "Fan Controller",
+  "codeowners": [
+    "@jfmcarreira"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/jfmcarreira/home-assistant-fan-controller",
+  "integration_type": "device",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/jfmcarreira/home-assistant-fan-controller/issues",
+  "requirements": [
+    "python-statemachine==2.3.6"
+  ],
+  "version": "1.6.0"
+}

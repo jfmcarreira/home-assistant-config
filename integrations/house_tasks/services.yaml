@@ -1,0 +1,35 @@
+record:
+  name: Record task
+  description: Record a task, optionally including its energy readings.
+  fields:
+    task:
+      name: Task
+      description: Task name to store in the database. Match the name used by your SQL sensors.
+      required: true
+      example: Water_Filter_Replacement
+      selector:
+        text:
+    timestamp:
+      name: Timestamp
+      description: Defaults to now. A timestamp without a timezone is treated as local time.
+      example: "2026-10-24 12:30:00"
+      selector:
+        text:
+    energy_usage:
+      name: Energy usage
+      description: Optional value for the task_energy_usage column, in your existing units.
+      example: 1.25
+      selector:
+        number:
+          min: 0
+          step: any
+          mode: box
+    total_energy:
+      name: Total energy
+      description: Optional value for the total_energy column, in your existing units.
+      example: 1250.5
+      selector:
+        number:
+          min: 0
+          step: any
+          mode: box

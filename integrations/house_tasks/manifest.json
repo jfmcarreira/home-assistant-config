@@ -1,0 +1,11 @@
+{
+  "domain": "house_tasks",
+  "name": "House Tasks",
+  "codeowners": ["@jfmcarreira"],
+  "documentation": "https://github.com/jfmcarreira/home-assistant-tasks-tracking#readme",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/jfmcarreira/home-assistant-tasks-tracking/issues",
+  "requirements": ["PyMySQL==1.1.2"],
+  "version": "0.1.0"
+}
