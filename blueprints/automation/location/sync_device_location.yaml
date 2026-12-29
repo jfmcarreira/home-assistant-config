@@ -34,7 +34,6 @@ blueprint:
             - domain: device_tracker
 
 mode: restart
-max_exceeded: silent
 
 trigger:
   - platform: state

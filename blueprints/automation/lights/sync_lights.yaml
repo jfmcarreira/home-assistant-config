@@ -47,7 +47,6 @@ blueprint:
         boolean:
 
 mode: restart
-max_exceeded: silent
 
 variables:
   sync_exclusive: !input sync_exclusive

@@ -154,7 +154,6 @@ blueprint:
         Se estiver alguém presente nesta divisão a luz não é apagada.
 
 mode: restart
-max_exceeded: silent
 
 trigger:
   - platform: state

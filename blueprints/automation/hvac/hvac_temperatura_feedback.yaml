@@ -31,7 +31,6 @@ blueprint:
           domain: climate
 
 mode: restart
-max_exceeded: silent
 trace:
   stored_traces: 100
 

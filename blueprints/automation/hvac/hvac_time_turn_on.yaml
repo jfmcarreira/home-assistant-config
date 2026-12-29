@@ -139,7 +139,6 @@ blueprint:
           multiple: true
 
 mode: restart
-max_exceeded: silent
 
 variables:
   hvac_unit: !input hvac_unit

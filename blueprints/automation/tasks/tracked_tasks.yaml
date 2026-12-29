@@ -60,7 +60,6 @@ blueprint:
         text:
 
 mode: restart
-max_exceeded: silent
 
 variables:
   product_id: !input product_id

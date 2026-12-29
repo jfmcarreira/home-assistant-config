@@ -60,7 +60,6 @@ blueprint:
           multiple: true
 
 mode: restart
-max_exceeded: silent
 
 variables:
   run_on_weekends: !input run_on_weekends

@@ -20,7 +20,6 @@ blueprint:
         text:
 
 mode: restart
-max_exceeded: silent
 
 trigger:
   #- id: trigger_light

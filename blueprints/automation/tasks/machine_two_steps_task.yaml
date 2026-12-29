@@ -91,7 +91,6 @@ blueprint:
         ID unico para registar acção concluida (dryer_remove_clothes)
 
 mode: restart
-max_exceeded: silent
 
 variables:
   product_id: !input product_id

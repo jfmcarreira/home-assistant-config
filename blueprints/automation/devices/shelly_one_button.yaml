@@ -29,7 +29,6 @@ blueprint:
       default: []
 
 mode: restart
-max_exceeded: silent
 
 trigger:
   - trigger: device

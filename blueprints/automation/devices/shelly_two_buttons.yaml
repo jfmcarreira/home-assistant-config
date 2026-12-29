@@ -47,7 +47,6 @@ blueprint:
       default: false
 
 mode: restart
-max_exceeded: silent
 
 variables:
   merge_long: !input merge_long

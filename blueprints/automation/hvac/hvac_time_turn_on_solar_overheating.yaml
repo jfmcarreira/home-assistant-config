@@ -26,7 +26,6 @@ blueprint:
           device_class: temperature
 
 mode: restart
-max_exceeded: silent
 
 variables:
   temperature_sensor: !input temperature_sensor

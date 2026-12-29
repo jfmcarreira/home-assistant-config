@@ -37,7 +37,6 @@ blueprint:
           domain: scene
 
 mode: restart
-max_exceeded: silent
 variables:
   scene_fallback: !input scene_fallback
 
