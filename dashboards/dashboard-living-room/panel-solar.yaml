@@ -71,6 +71,19 @@
 
     - type: horizontal-stack
       cards:
+        - type: sensor
+          entity: sensor.house_solar_ratio
+          name: Ratio Solar
+          graph: line
+          detail: 1
+        - type: sensor
+          entity: sensor.solar_forecast_margin_house
+          name: Excesso Solar
+          graph: line
+          detail: 1
+
+    - type: horizontal-stack
+      cards:
         - type: tile
           entity: sensor.deye_inverter_pv_power
           name: Potência da Bateria
@@ -104,6 +117,13 @@
   view_layout:
     column: 2
   cards:
+    - type: horizontal-stack
+      cards:
+        - type: tile
+          entity: input_boolean.solar_surplus_mode
+        - type: alert
+          entity: binary_sensor.solar_surplus_mode
+
     - type: tile
       entity: number.deye_inverter_max_sell_power
       vertical: false

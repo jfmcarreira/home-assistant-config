@@ -15,12 +15,18 @@ template:
           {% set battery = max(0, states('sensor.deye_inverter_battery_power') | float(0)) %}
           {% set grid = max(0, states('sensor.house_power_grid') | float(0)) %}
           {% set house = states('sensor.house_power_consumption') | float(0) %}
+          {% set coverage = 1 %}
 
           {% if is_state('binary_sensor.solar_surplus_mode', 'on') %}
             {% set pv = pv + battery %}
           {% else %}
             {% set grid = grid + battery %}
+            {% set forecast = states('sensor.solar_forecast_today_remaining') | float(0) %}
+            {% set refill = states('sensor.battery_energy_left_to_charge') | float(0) %}
+            {% set needed = states('sensor.battery_remaining_energy_until_sunset') | float(0) %}
+            {% set available = forecast - refill - 0.5 %}
+            {% set coverage = max(0, min(1, available / needed)) if needed > 0 else 0 %}
           {% endif %}
 
           {% set solar = max(0, min(pv, house - grid)) %}
-          {{ (solar / house) | round(2) if house > 0 else 0 }}
+          {{ (solar / house * coverage) | round(2) if house > 0 else 0 }}

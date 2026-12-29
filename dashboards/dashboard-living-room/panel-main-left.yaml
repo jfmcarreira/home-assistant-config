@@ -57,6 +57,11 @@
       }
   card:
     type: custom:compact-power-card
+    card_mod:
+      style: |
+        ha-card {
+          max-height: 190px;
+        }
     view_layout:
       column: 1
     entities:
