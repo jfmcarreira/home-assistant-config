@@ -4563,7 +4563,7 @@
   alias: Água Quente - Apoio Fotovoltaico Ligar
   description: After noon, directly enable water heating while its thermostat is off
     and weather is not sunny or exceptional. Require ten minutes off, battery above
-    90 percent, average PV more than 2500 W above average house consumption, the existing
+    90 percent, average PV more than 1500 W above average house consumption, the existing
     temperature eligibility, and enough forecast solar to recharge the battery and
     cover remaining household demand with the existing 1.5 safety factor.
   triggers:
@@ -4624,7 +4624,7 @@
     above: 90
   - condition: numeric_state
     entity_id: sensor.solar_power_headroom_house
-    above: 2500
+    above: 1500
   - condition: numeric_state
     entity_id: sensor.solar_forecast_today_remaining
     above: 2
