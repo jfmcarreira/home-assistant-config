@@ -1855,18 +1855,20 @@
       entity_id: climate.water_heater
     action: climate.turn_off
   mode: single
-- alias: Água Quente - Ligar Tarde
-  id: '1665435448806'
+- id: '1665435448806'
+  alias: Água Quente - Ligar Tarde
   description: Enable the water-heater thermostat between 15:00 and 22:00 when solar-thermal
     heating has been inactive for ten minutes and tank-top temperature is below 60
     C. Scheduled and solar-stop triggers recheck eligibility; extended absence and
     a 12-hour run interval apply.
   triggers:
   - event: sunset
-    offset: -01:00:00
+    offset:
+      hours: -2
+      minutes: 0
+      seconds: 0
     trigger: sun
   - at:
-    - '15:00:00'
     - '16:00:00'
     - '17:00:00'
     - '18:00:00'
@@ -1885,7 +1887,7 @@
     entity_id: input_boolean.extended_away_mode
     state: 'off'
   - condition: time
-    after: '15:00:00'
+    after: '13:00:00'
     before: '22:00:00'
   - condition: state
     entity_id: binary_sensor.water_heater_panel_heating
