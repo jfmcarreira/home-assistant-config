@@ -672,7 +672,6 @@ views:
         rows: auto
     - type: pill
       entity: light.stairs_wall
-      name: Parede
       button_type: switch
       visibility:
       - condition: state
@@ -690,7 +689,6 @@ views:
         rows: auto
     - type: pill
       entity: light.stairs_lamp
-      name: Escadas
       button_type: switch
       visibility:
       - condition: state
@@ -726,7 +724,7 @@ views:
         rows: auto
     - type: pill
       entity: light.hall_side
-      name: Lateral
+      name: Sótão Extra
       button_type: switch
       visibility:
       - condition: state
@@ -762,7 +760,7 @@ views:
         rows: auto
     - type: pill
       entity: light.storage
-      name: Arrumos
+      name: Casa de Arrumos
       button_type: switch
       visibility:
       - condition: state
@@ -780,7 +778,7 @@ views:
         rows: auto
     - type: pill
       entity: fan.main_bathroom
-      name: WC Principal
+      name: Ventoinha WC Principal
       button_type: switch
       visibility:
       - condition: state
@@ -798,7 +796,7 @@ views:
         rows: auto
     - type: pill
       entity: fan.bathroom_master_bedroom
-      name: WC Suite
+      name: Ventoinha WC Suite
       button_type: switch
       visibility:
       - condition: state
@@ -816,7 +814,7 @@ views:
         rows: auto
     - type: pill
       entity: fan.bathroom_rc
-      name: WC Serviço
+      name: Ventoinha WC R/C
       button_type: switch
       visibility:
       - condition: state
